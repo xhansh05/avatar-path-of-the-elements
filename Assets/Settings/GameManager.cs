@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
 
     [Header("UI Panels")]
     [SerializeField] private GameObject pausePanel;
+    [SerializeField] private GameObject defeatPanel;
 
     [Header("UI Счета")]
     [SerializeField] private TextMeshProUGUI scoreText;
@@ -31,6 +32,9 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        // На старте уровня баннер всегда убираем, чтобы не закрывал HUD и управление
+        AdsManager.Instance?.DestroyBanner();
+        if (defeatPanel != null) defeatPanel.SetActive(false);
         UpdateScoreText();
     }
 
@@ -38,6 +42,8 @@ public class GameManager : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
+            if (defeatPanel != null && defeatPanel.activeSelf) return;
+
             if (isPaused)
                 ResumeGame();
             else
@@ -73,15 +79,34 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
+    public void ShowDefeatPanel()
+    {
+        isPaused = false;
+        if (pausePanel != null) pausePanel.SetActive(false);
+        if (defeatPanel != null) defeatPanel.SetActive(true);
+        Time.timeScale = 0f;
+    }
+
+    public void HideDefeatPanelAndResume()
+    {
+        if (defeatPanel != null) defeatPanel.SetActive(false);
+        isPaused = false;
+        Time.timeScale = 1f;
+    }
+
     public void RestartGame()
     {
+        AdsManager.Instance?.DestroyBanner();
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void LoadMainMenu()
     {
+        AdsManager.Instance?.DestroyBanner();
         Time.timeScale = 1f;
+        // Показываем Interstitial на естественной паузе при возврате в меню (учитывая интервал >= 180 сек)
+        AdsManager.Instance?.ShowInterstitialOnBreak();
         SceneManager.LoadScene("MainMenuScene");
     }
 }

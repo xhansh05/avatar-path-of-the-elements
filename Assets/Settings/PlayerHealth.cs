@@ -20,11 +20,15 @@ public class PlayerHealth : MonoBehaviour
     [Header("Particles")]
     [SerializeField] private ParticleSystem hitParticlesPrefab;
     [SerializeField] private ParticleSystem deathParticlesPrefab;
-    [SerializeField] private float deathReloadDelay = 0.6f;
+    [SerializeField] private float deathPanelDelay = 0.6f;
 
     private int currentHealth;
     private float invulnTimer = 0f;
     private bool isDead = false;
+    private Coroutine defeatRoutine;
+
+    public int CurrentHealth => currentHealth;
+    public bool IsDead => isDead;
 
     private void Awake()
     {
@@ -53,6 +57,16 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
+        ApplyDamage(damage, respawnAfterHit: false, Vector3.zero, Quaternion.identity);
+    }
+
+    public void TakeDamageAndRespawn(int damage, Vector3 respawnPos, Quaternion respawnRot)
+    {
+        ApplyDamage(damage, respawnAfterHit: true, respawnPos, respawnRot);
+    }
+
+    private void ApplyDamage(int damage, bool respawnAfterHit, Vector3 respawnPos, Quaternion respawnRot)
+    {
         if (isDead || invulnTimer > 0f) return;
 
         currentHealth -= damage;
@@ -71,10 +85,17 @@ public class PlayerHealth : MonoBehaviour
             SpawnParticles(deathParticlesPrefab, spawnPos);
             cameraShake?.Shake(shakeDuration * 1.4f, shakeMagnitude * 1.3f);
             AudioManager.Instance?.PlayDeath();
-            StartCoroutine(ReloadSceneAfterDelay());
+
+            if (defeatRoutine != null) StopCoroutine(defeatRoutine);
+            defeatRoutine = StartCoroutine(OpenDefeatPanelAfterDelay());
         }
         else
         {
+            if (respawnAfterHit)
+            {
+                RespawnAt(respawnPos, respawnRot);
+            }
+
             SpawnParticles(hitParticlesPrefab, spawnPos);
             cameraShake?.Shake(shakeDuration, shakeMagnitude);
             JuiceController.Instance?.TriggerHitStop(hitStopDuration);
@@ -82,10 +103,60 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    private IEnumerator ReloadSceneAfterDelay()
+    // Вызывается ТОЛЬКО из коллбэка Rewarded Show(reward => ...) после полного просмотра рекламы
+    public void GrantExtraLifeFromAd(int amount = 1)
     {
-        yield return new WaitForSeconds(deathReloadDelay);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (amount <= 0) return;
+
+        if (defeatRoutine != null)
+        {
+            StopCoroutine(defeatRoutine);
+            defeatRoutine = null;
+        }
+
+        isDead = false;
+        currentHealth = Mathf.Clamp(currentHealth + amount, 1, maxHealth);
+        invulnTimer = invulnerabilityTime * 1.5f;
+        UpdateHeartsUI();
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.HideDefeatPanelAndResume();
+        }
+        else
+        {
+            Time.timeScale = 1f;
+        }
+    }
+
+    public void RespawnAt(Vector3 pos, Quaternion rot)
+    {
+        CharacterController cc = GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null && !rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        transform.SetPositionAndRotation(pos, rot);
+
+        if (cc != null) cc.enabled = true;
+    }
+
+    private IEnumerator OpenDefeatPanelAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(deathPanelDelay);
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.ShowDefeatPanel();
+        }
+        else
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
     }
 
     private void SpawnParticles(ParticleSystem prefab, Vector3 position)

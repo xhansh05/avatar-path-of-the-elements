@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: New Table Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: New Table
+  m_TableCollectionNameGuidString: 2fff5262cfdda48d89759db427df1d42
+  m_Entries:
+  - m_Id: 2125529604096
+    m_Key: play_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670432608256
+    m_Key: quit_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2838309625856
+    m_Key: levels_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120967966720
+    m_Key: setting_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3489806671872
+    m_Key: Music
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3038115783159054611
+  references:
+    version: 2
+    RefIds:
+    - rid: 3038115783159054611
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796880152656

@@ -20,6 +20,17 @@ public class SaveSystem : MonoBehaviour
 
     private string savePath;
 
+    public static SaveSystem EnsureExists()
+    {
+        if (Instance == null)
+        {
+            GameObject saveObject = new GameObject("SaveSystem");
+            Instance = saveObject.AddComponent<SaveSystem>();
+        }
+
+        return Instance;
+    }
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -82,11 +93,33 @@ public class SaveSystem : MonoBehaviour
 
     public void UnlockLevel(int levelNumber)
     {
+        if (Data == null) Data = CreateDefault();
+        if (levelNumber < 1) return;
+
+        if (Data.unlockedLevels == null)
+        {
+            Data.unlockedLevels = new List<int> { 1 };
+        }
+
         if (!Data.unlockedLevels.Contains(levelNumber))
         {
             Data.unlockedLevels.Add(levelNumber);
         }
         Save();
+    }
+
+    public bool IsLevelUnlocked(int levelNumber)
+    {
+        return Data != null && Data.unlockedLevels != null && Data.unlockedLevels.Contains(levelNumber);
+    }
+
+    public bool TrySelectLevel(int levelNumber)
+    {
+        if (!IsLevelUnlocked(levelNumber)) return false;
+
+        Data.selectedLevel = levelNumber;
+        Save();
+        return true;
     }
 
     public void ResetProgress()

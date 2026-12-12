@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e357f3c4de57492d95782c44baeefa2, type: 3}
   m_Name: Level_03
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelNumber: 2
+  levelNumber: 3
   levelTitle: Level 3
   scrollsToComplete: 3
   timeLimit: 90

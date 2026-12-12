@@ -4586,6 +4586,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a07ab090f0f3741de92b099d96bac999, type: 3}
       insertIndex: -1
       addedObject: {fileID: 820169543}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a07ab090f0f3741de92b099d96bac999, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 820169544}
   m_SourcePrefab: {fileID: 100100000, guid: a07ab090f0f3741de92b099d96bac999, type: 3}
 --- !u!1 &820169541 stripped
 GameObject:
@@ -4641,6 +4644,19 @@ MonoBehaviour:
   hitRadius: 2.2
   speedParam: Speed
   attackTrigger: Attack
+--- !u!114 &820169544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 820169541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 839e4b6826384082b28c4aed1b62320a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  maxHealth: 5
 --- !u!1 &870466366
 GameObject:
   m_ObjectHideFlags: 0
@@ -6016,6 +6032,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b6df9ccc9b66447ab8d1e0dfb7ff5833, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2103024279}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b6df9ccc9b66447ab8d1e0dfb7ff5833, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2103024280}
   m_SourcePrefab: {fileID: 100100000, guid: b6df9ccc9b66447ab8d1e0dfb7ff5833, type: 3}
 --- !u!4 &1075685329 stripped
 Transform:
@@ -10885,6 +10904,22 @@ MonoBehaviour:
   stats: {fileID: 11400000, guid: e6287b7feb4714544a478cc361b336b7, type: 2}
   jumpParticlesPrefab: {fileID: 8457673799809501853, guid: 6564c471e77e6439d8948ede4580c1e0, type: 3}
   jumpSpawnPoint: {fileID: 0}
+--- !u!114 &2103024280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103024270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ad5c1178d794049a51cd98c5a47e85e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
+  attackLevel: 3
+  damagePerHit: 1
+  attackRange: 2.6
+  attackCooldown: 0.65
 --- !u!143 &2103024275
 CharacterController:
   m_ObjectHideFlags: 0

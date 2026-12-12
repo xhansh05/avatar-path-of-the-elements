@@ -20,6 +20,15 @@ public class MusicSettingsUI : MonoBehaviour
     private bool isMuted = false;
     private bool isSyncingUI = false;
 
+    public void BindMenuMusicSource(AudioSource source)
+    {
+        // Awake may have applied the legacy global-volume fallback already.
+        if (musicSource == null) AudioListener.volume = 1f;
+        if (musicSource != null && musicSource != source) musicSource.Stop();
+        musicSource = source;
+        ApplyAudioState();
+    }
+
     private void Awake()
     {
         currentVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 0.8f);

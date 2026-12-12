@@ -33,7 +33,8 @@ public sealed class FixedRearView : MonoBehaviour
 
             var view = root.AddComponent<FixedRearView>();
             view.player = controller.transform;
-            view.facing = Quaternion.Euler(0f, view.player.eulerAngles.y, 0f);
+            // The authored model heading points back along the course.
+            view.facing = Quaternion.Euler(0f, view.player.eulerAngles.y + 180f, 0f);
             view.rearOffset = view.facing * new Vector3(0f, rig.offset.y, -Mathf.Abs(rig.offset.z));
             view.viewRotation = Quaternion.LookRotation(Vector3.up * rig.lookAtHeight - view.rearOffset);
 
@@ -44,6 +45,12 @@ public sealed class FixedRearView : MonoBehaviour
                 view.hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             }
         }
+    }
+
+    private void Start()
+    {
+        // Apply after LevelStartLoader places the player, before the first movement input.
+        if (player) player.rotation = facing;
     }
 
     private void LateUpdate()

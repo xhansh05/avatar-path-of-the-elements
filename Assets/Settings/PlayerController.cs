@@ -37,8 +37,8 @@ public class PlayerController : MonoBehaviour
             playerVelocity.y = 0f;
         }
 
-        float keyX = Input.GetAxis("Horizontal");
-        float keyZ = Input.GetAxis("Vertical");
+        float keyX = Input.GetAxisRaw("Horizontal");
+        float keyZ = Input.GetAxisRaw("Vertical");
 
         float targetX = Mathf.Abs(keyX) > 0.01f ? keyX : mobileMoveX;
         float targetZ = Mathf.Abs(keyZ) > 0.01f ? keyZ : mobileMoveZ;
@@ -48,13 +48,8 @@ public class PlayerController : MonoBehaviour
 
         currentMoveDir = Vector3.Lerp(currentMoveDir, targetDirection, stats.acceleration * Time.deltaTime);
 
-        controller.Move(currentMoveDir * stats.moveSpeed * Time.deltaTime);
-
-        if (targetDirection != Vector3.zero)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(targetDirection);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, stats.rotationSpeed * Time.deltaTime);
-        }
+        // Strafe and back up without rotating away from the fixed rear view.
+        controller.Move(transform.TransformDirection(currentMoveDir) * stats.moveSpeed * Time.deltaTime);
 
         bool isMoving = currentMoveDir.magnitude > 0.1f;
         if (animator != null)

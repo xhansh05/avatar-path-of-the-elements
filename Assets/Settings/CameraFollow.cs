@@ -16,13 +16,14 @@ public class CameraFollow : MonoBehaviour
     {
         if (player == null) return;
 
-        Vector3 desiredPosition = player.position + player.TransformDirection(offset);
+        Vector3 desiredPosition = player.position + offset;
         Vector3 smoothedPosition = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed * Time.deltaTime);
         transform.position = smoothedPosition;
 
         if (lookAtPlayer)
         {
-            transform.LookAt(player.position + Vector3.up * lookAtHeight);
+            // Keep screen directions stable while the player turns or the camera catches up.
+            transform.rotation = Quaternion.LookRotation(Vector3.up * lookAtHeight - offset);
         }
     }
 }

@@ -37,8 +37,8 @@ public class PlayerController : MonoBehaviour
             playerVelocity.y = 0f;
         }
 
-        float keyX = Input.GetAxis("Horizontal");
-        float keyZ = Input.GetAxis("Vertical");
+        float keyX = Input.GetAxisRaw("Horizontal");
+        float keyZ = Input.GetAxisRaw("Vertical");
 
         float targetX = Mathf.Abs(keyX) > 0.01f ? keyX : mobileMoveX;
         float targetZ = Mathf.Abs(keyZ) > 0.01f ? keyZ : mobileMoveZ;

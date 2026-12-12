@@ -10,6 +10,8 @@ public class LevelManager : MonoBehaviour
     private LevelData currentLevelData;
     private int collectedInLevel = 0;
 
+    public int CurrentLevelNumber => currentLevelData != null ? currentLevelData.levelNumber : 0;
+
     void Awake()
     {
         if (Instance != null && Instance != this)

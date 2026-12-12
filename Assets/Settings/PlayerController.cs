@@ -48,13 +48,11 @@ public class PlayerController : MonoBehaviour
 
         currentMoveDir = Vector3.Lerp(currentMoveDir, targetDirection, stats.acceleration * Time.deltaTime);
 
-        controller.Move(currentMoveDir * stats.moveSpeed * Time.deltaTime);
+        // Keep movement relative to the rear camera, including strafing and backing up.
+        if (Time.timeScale > 0f)
+            transform.Rotate(0f, ReadTurnDegrees(), 0f, Space.World);
 
-        if (targetDirection != Vector3.zero)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(targetDirection);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, stats.rotationSpeed * Time.deltaTime);
-        }
+        controller.Move(transform.TransformDirection(currentMoveDir) * stats.moveSpeed * Time.deltaTime);
 
         bool isMoving = currentMoveDir.magnitude > 0.1f;
         if (animator != null)
@@ -74,6 +72,34 @@ public class PlayerController : MonoBehaviour
 
         playerVelocity.y += stats.gravity * Time.deltaTime;
         controller.Move(playerVelocity * Time.deltaTime);
+    }
+
+    private int? turnFinger;
+
+    private float ReadTurnDegrees()
+    {
+        if (Input.touchCount == 0)
+        {
+            turnFinger = null;
+            return Input.GetMouseButton(1) ? Input.GetAxisRaw("Mouse X") * 3f : 0f;
+        }
+
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            Touch touch = Input.GetTouch(i);
+            if (touch.phase == TouchPhase.Began && !turnFinger.HasValue &&
+                touch.position.x > Screen.width * 0.5f &&
+                (UnityEngine.EventSystems.EventSystem.current == null ||
+                 !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject(touch.fingerId)))
+                turnFinger = touch.fingerId;
+
+            if (touch.fingerId != turnFinger) continue;
+            if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                turnFinger = null;
+            else if (touch.phase == TouchPhase.Moved)
+                return touch.deltaPosition.x * 180f / Screen.width;
+        }
+        return 0f;
     }
 
     public void SetButtonDirection(float x, float y, bool pressed)

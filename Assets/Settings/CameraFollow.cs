@@ -12,18 +12,23 @@ public class CameraFollow : MonoBehaviour
     public bool lookAtPlayer = true;
     public float lookAtHeight = 1.5f;
 
+    private bool initialized;
+
     void LateUpdate()
     {
         if (player == null) return;
 
-        Vector3 desiredPosition = player.position + offset;
-        Vector3 smoothedPosition = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed * Time.deltaTime);
-        transform.position = smoothedPosition;
+        // Smooth only height so turns never leave the camera beside the player.
+        Vector3 desiredPosition = player.position + player.rotation * offset;
+        if (initialized)
+            desiredPosition.y = Mathf.Lerp(transform.position.y, desiredPosition.y, smoothSpeed * Time.deltaTime);
+
+        transform.position = desiredPosition;
+        initialized = true;
 
         if (lookAtPlayer)
         {
-            // Keep screen directions stable while the player turns or the camera catches up.
-            transform.rotation = Quaternion.LookRotation(Vector3.up * lookAtHeight - offset);
+            transform.LookAt(player.position + Vector3.up * lookAtHeight);
         }
     }
 }

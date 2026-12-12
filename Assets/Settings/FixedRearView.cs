@@ -10,6 +10,9 @@ public sealed class FixedRearView : MonoBehaviour
     private Transform hips;
     private Transform left;
     private Transform right;
+    private CameraFollow rig;
+    private float originalYaw;
+    private int appliedLevel;
     private Quaternion facing;
     private Vector3 rearOffset;
     private Quaternion viewRotation;
@@ -36,10 +39,8 @@ public sealed class FixedRearView : MonoBehaviour
             rig.enabled = false;
             controller.FacingLocked = true;
             view.player = controller.transform;
-            // The authored model heading points back along the course.
-            view.facing = Quaternion.Euler(0f, view.player.eulerAngles.y + 180f, 0f);
-            view.rearOffset = view.facing * new Vector3(0f, rig.offset.y, -Mathf.Abs(rig.offset.z));
-            view.viewRotation = Quaternion.LookRotation(Vector3.up * rig.lookAtHeight - view.rearOffset);
+            view.rig = rig;
+            view.originalYaw = view.player.eulerAngles.y;
 
             if (view.player.TryGetComponent(out Animator animator) && animator.isHuman)
             {
@@ -50,9 +51,23 @@ public sealed class FixedRearView : MonoBehaviour
         }
     }
 
+    private void ApplyLevelHeading()
+    {
+        // Portals change levels without reloading GameScene.
+        int level = SaveSystem.Instance?.Data?.selectedLevel ?? 1;
+        if (level == appliedLevel) return;
+        appliedLevel = level;
+
+        float yaw = level == 1 || level == 2 ? originalYaw : originalYaw + 180f;
+        facing = Quaternion.Euler(0f, yaw, 0f);
+        rearOffset = facing * new Vector3(0f, rig.offset.y, -Mathf.Abs(rig.offset.z));
+        viewRotation = Quaternion.LookRotation(Vector3.up * rig.lookAtHeight - rearOffset);
+    }
+
     private void Start()
     {
         // Apply after LevelStartLoader places the player, before the first movement input.
+        ApplyLevelHeading();
         if (player) player.rotation = facing;
     }
 
@@ -60,7 +75,7 @@ public sealed class FixedRearView : MonoBehaviour
     {
         if (!player) return;
 
-        // Root motion can rotate the player while CameraFollow retains its initial heading.
+        ApplyLevelHeading();
         player.rotation = facing;
         transform.SetPositionAndRotation(player.position + rearOffset, viewRotation);
 

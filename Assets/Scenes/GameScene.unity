@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd2a8545100c243d288c95814cc6b64b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathZone
-  respawnPoint: {fileID: 870466367}
+  respawnPoint: {fileID: 973271776}
   fallDamage: 1
   playerTag: Player
 --- !u!65 &6367667
@@ -6750,7 +6750,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelStartLoader
   player: {fileID: 2103024272}
   level1Start: {fileID: 1643166485}
-  level2Start: {fileID: 870466367}
+  level2Start: {fileID: 973271776}
   level3Start: {fileID: 1123153383}
 --- !u!1 &1324298263
 GameObject:

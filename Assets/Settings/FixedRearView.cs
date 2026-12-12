@@ -32,6 +32,9 @@ public sealed class FixedRearView : MonoBehaviour
             if (!rig.player.TryGetComponent(out PlayerController controller)) continue;
 
             var view = root.AddComponent<FixedRearView>();
+            // Only one component should drive the camera and heading at a time.
+            rig.enabled = false;
+            controller.FacingLocked = true;
             view.player = controller.transform;
             // The authored model heading points back along the course.
             view.facing = Quaternion.Euler(0f, view.player.eulerAngles.y + 180f, 0f);

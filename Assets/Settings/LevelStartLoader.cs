@@ -12,7 +12,8 @@ public class LevelStartLoader : MonoBehaviour
 
     private void Start()
     {
-        int selectedLevel = PlayerPrefs.GetInt(LevelSelectMenu.SelectedLevelKey, 1);
+        SaveSystem saveSystem = SaveSystem.EnsureExists();
+        int selectedLevel = saveSystem.Data != null ? saveSystem.Data.selectedLevel : 1;
         Transform targetStart = GetStartPoint(selectedLevel);
 
         if (player == null || targetStart == null) return;

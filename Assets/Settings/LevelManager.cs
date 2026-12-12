@@ -22,12 +22,25 @@ public class LevelManager : MonoBehaviour
 
     void Start()
     {
-        int indexToLoad = 0;
-        if (SaveSystem.Instance != null && levels != null && levels.Length > 0)
+        SaveSystem saveSystem = SaveSystem.EnsureExists();
+        int selectedLevelNumber = saveSystem.Data != null ? saveSystem.Data.selectedLevel : 1;
+        LoadLevelDataByNumber(selectedLevelNumber);
+    }
+
+    public void LoadLevelDataByNumber(int levelNumber)
+    {
+        if (levels == null || levels.Length == 0) return;
+
+        for (int i = 0; i < levels.Length; i++)
         {
-            indexToLoad = Mathf.Clamp(SaveSystem.Instance.Data.selectedLevel - 1, 0, levels.Length - 1);
+            if (levels[i] != null && levels[i].levelNumber == levelNumber)
+            {
+                LoadLevelData(i);
+                return;
+            }
         }
-        LoadLevelData(indexToLoad);
+
+        LoadLevelData(0);
     }
 
     public void LoadLevelData(int index)
@@ -59,7 +72,7 @@ public class LevelManager : MonoBehaviour
 
         if (currentLevelData != null && collectedInLevel >= currentLevelData.scrollsToComplete)
         {
-            if (SaveSystem.Instance != null)
+            if (SaveSystem.Instance != null && levels != null && currentLevelData.levelNumber < levels.Length)
             {
                 SaveSystem.Instance.UnlockLevel(currentLevelData.levelNumber + 1);
             }

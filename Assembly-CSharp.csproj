@@ -59,11 +59,14 @@
     <Compile Include="Assets/Settings/LevelExitDoor.cs" />
     <Compile Include="Assets/Settings/AdsManager.cs" />
     <Compile Include="Assets/Settings/WASDButton.cs" />
+    <Compile Include="Assets/Scripts/MainMenuFx/HeroDeformGraphic.cs" />
     <Compile Include="Assets/Settings/MainMenuManager.cs" />
+    <Compile Include="Assets/Scripts/MainMenuFx/MainMenuFxQuality.cs" />
     <Compile Include="Assets/TutorialInfo/Readme.cs" />
     <Compile Include="Assets/Settings/LevelStartLoader.cs" />
     <Compile Include="Assets/Settings/CameraFollow.cs" />
     <Compile Include="Assets/Settings/CollectibleStatsData.cs" />
+    <Compile Include="Assets/Settings/PlayerAttack.cs" />
     <Compile Include="Assets/Settings/DeathZone.cs" />
     <Compile Include="Assets/Settings/FixedRearView.cs" />
     <Compile Include="Assets/Settings/HitFlashEffect.cs" />
@@ -85,14 +88,18 @@
     <Compile Include="Assets/Settings/LevelData.cs" />
     <Compile Include="Assets/Settings/PlayerHealth.cs" />
     <Compile Include="Assets/Settings/ShooterEnemy.cs" />
+    <Compile Include="Assets/Settings/EnemyHealth.cs" />
     <Compile Include="Assets/Settings/GameManager.cs" />
+    <Compile Include="Assets/Scripts/MainMenuFx/ElementalMenuSound.cs" />
     <Compile Include="Assets/Settings/MusicSettingsUI.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets/TextMesh Pro/Shaders/TMPro.cginc" />
     <None Include="Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Overlay.shader" />
+    <None Include="Assets/Art/MainMenu/Shaders/UI_HeroDeform.shader" />
     <None Include="Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile-2-Pass.shader" />
     <None Include="Assets/GoogleMobileAds/GoogleMobileAds.Common.dll" />
+    <None Include="Assets/Art/MainMenu/Shaders/UI_Sparks.shader" />
     <None Include="Assets/GoogleMobileAds/GoogleMobileAds.Ump.iOS.dll" />
     <None Include="Assets/TextMesh Pro/Shaders/TMP_Bitmap.shader" />
     <None Include="Assets/GoogleMobileAds/GoogleMobileAds.dll" />
@@ -106,15 +113,19 @@
     <None Include="Assets/TextMesh Pro/Shaders/TMP_SDF SpaceWarp.shader" />
     <None Include="Assets/GoogleMobileAds/GoogleMobileAds.Core.dll" />
     <None Include="Assets/TextMesh Pro/Shaders/SDFFunctions.hlsl" />
+    <None Include="Assets/Art/MainMenu/Shaders/UI_Clouds.shader" />
     <None Include="Assets/GoogleMobileAds/link.xml" />
+    <None Include="Assets/Art/MainMenu/Shaders/UI_BackgroundFX.shader" />
     <None Include="Assets/TextMesh Pro/Shaders/TMP_SDF-Surface.shader" />
     <None Include="Assets/TextMesh Pro/Shaders/TMP_Bitmap-Custom-Atlas.shader" />
     <None Include="Assets/TextMesh Pro/Shaders/TMP_SDF.shader" />
     <None Include="Assets/GoogleMobileAds/GoogleMobileAds.Ump.Unity.dll" />
     <None Include="Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SSD.shader" />
     <None Include="Assets/TextMesh Pro/Resources/LineBreaking Leading Characters.txt" />
+    <None Include="Assets/Art/MainMenu/Shaders/UI_Smoke.shader" />
     <None Include="Assets/GoogleMobileAds/GoogleMobileAds.Ump.dll" />
     <None Include="Assets/TextMesh Pro/Shaders/TMPro_Properties.cginc" />
+    <None Include="Assets/Art/MainMenu/Shaders/UI_AirStreams.shader" />
     <None Include="Assets/TutorialInfo/StyleSheets/ReadmeEditorLight.uss" />
     <None Include="Assets/TextMesh Pro/Shaders/TMPro_Surface.cginc" />
     <None Include="Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SpaceWarp.shader" />

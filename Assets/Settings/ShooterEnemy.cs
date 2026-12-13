@@ -84,7 +84,11 @@ public class ShooterEnemy : MonoBehaviour
     private void Shoot()
     {
         if (bulletPrefab == null || firePoint == null) return;
-        Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
+        Vector3 direction = target.position - firePoint.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.001f) return;
+
+        Instantiate(bulletPrefab, firePoint.position, Quaternion.LookRotation(direction));
     }
 
     private void SetShootingAnimation(bool shooting)

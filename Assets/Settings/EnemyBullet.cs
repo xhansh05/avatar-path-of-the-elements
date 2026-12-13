@@ -5,7 +5,7 @@ public class EnemyBullet : MonoBehaviour
     [SerializeField] private float speed = 12f;
     [SerializeField] private float lifeTime = 3f;
     [SerializeField] private int damage = 1;
-    [SerializeField] private string playerTag = "Player";
+    private bool hasHit;
 
     [SerializeField] private Material fireMaterial;
 
@@ -26,16 +26,16 @@ public class EnemyBullet : MonoBehaviour
         var main = sparks.main;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.scalingMode = ParticleSystemScalingMode.Local;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.09f, 0.19f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.16f, 0.36f);
-        main.startSpeed = 0.65f;
-        main.maxParticles = 48;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.36f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.48f, 0.85f);
+        main.startSpeed = 0.85f;
+        main.maxParticles = 160;
 
         var shape = sparks.shape;
         shape.shapeType = ParticleSystemShapeType.Sphere;
         shape.radius = 0.06f;
         var emission = sparks.emission;
-        emission.rateOverTime = 150f;
+        emission.rateOverTime = 390f;
 
         var heat = new Gradient();
         heat.SetKeys(new[]
@@ -51,33 +51,23 @@ public class EnemyBullet : MonoBehaviour
         size.enabled = true;
         size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
         sparks.Play();
+        sparks.Emit(12);
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
-        transform.Translate(Vector3.forward * speed * Time.deltaTime);
+        transform.Translate(Vector3.forward * speed * Time.fixedDeltaTime);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        TryDamagePlayer(other.gameObject);
-    }
+        if (hasHit) return;
 
-    private void OnCollisionEnter(Collision collision)
-    {
-        TryDamagePlayer(collision.gameObject);
-    }
+        PlayerHealth health = other.GetComponentInParent<PlayerHealth>();
+        if (health == null) return;
 
-    private void TryDamagePlayer(GameObject hitObject)
-    {
-        if (!hitObject.CompareTag(playerTag)) return;
-
-        PlayerHealth health = hitObject.GetComponentInParent<PlayerHealth>();
-        if (health != null)
-        {
-            health.TakeDamage(damage);
-        }
-
+        hasHit = true;
+        health.TakeDamage(damage);
         Destroy(gameObject);
     }
 }

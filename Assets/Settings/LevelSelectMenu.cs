@@ -1,10 +1,9 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class LevelSelectMenu : MonoBehaviour
 {
-    public const string SelectedLevelKey = "SelectedLevel";
-
     [Header("Панель выбора уровней")]
     [SerializeField] private GameObject levelsPanel;
 
@@ -17,6 +16,8 @@ public class LevelSelectMenu : MonoBehaviour
         {
             levelsPanel.SetActive(false);
         }
+
+        RefreshLevelButtons();
     }
 
     // Привяжи к кнопке LEVELS в главном меню
@@ -44,9 +45,34 @@ public class LevelSelectMenu : MonoBehaviour
     // Level3_Button -> SelectLevel(3)
     public void SelectLevel(int levelNumber)
     {
+        SaveSystem saveSystem = SaveSystem.EnsureExists();
+        if (!saveSystem.TrySelectLevel(levelNumber))
+        {
+            Debug.LogWarning($"Level {levelNumber} is locked or invalid.");
+            return;
+        }
+
         Time.timeScale = 1f;
-        PlayerPrefs.SetInt(SelectedLevelKey, levelNumber);
-        PlayerPrefs.Save();
         SceneManager.LoadScene(gameSceneName);
+    }
+
+    private void RefreshLevelButtons()
+    {
+        SaveSystem saveSystem = SaveSystem.EnsureExists();
+        SetLevelButtonState("Level1_Button", 1, saveSystem);
+        SetLevelButtonState("Level2_Button", 2, saveSystem);
+        SetLevelButtonState("Level3_Button", 3, saveSystem);
+    }
+
+    private void SetLevelButtonState(string buttonName, int levelNumber, SaveSystem saveSystem)
+    {
+        Button[] buttons = Resources.FindObjectsOfTypeAll<Button>();
+        foreach (Button button in buttons)
+        {
+            if (button.gameObject.scene.IsValid() && button.gameObject.name == buttonName)
+            {
+                button.interactable = saveSystem.IsLevelUnlocked(levelNumber);
+            }
+        }
     }
 }

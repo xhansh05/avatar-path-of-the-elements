@@ -3,49 +3,48 @@ using UnityEngine.EventSystems;
 
 public class VirtualJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
-    private RectTransform background;
-    private Vector2 inputVector = Vector2.zero;
-
     public PlayerController playerController;
+    private RectTransform background;
+    private int? activePointer;
 
-    void Start()
+    private void Awake()
     {
         background = GetComponent<RectTransform>();
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (activePointer.HasValue) return;
+        activePointer = eventData.pointerId;
         OnDrag(eventData);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        Vector2 pos;
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            background, 
-            eventData.position, 
-            eventData.pressEventCamera, 
-            out pos))
-        {
-            pos.x = (pos.x / background.sizeDelta.x);
-            pos.y = (pos.y / background.sizeDelta.y);
+        if (activePointer != eventData.pointerId || playerController == null) return;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            background, eventData.position, eventData.pressEventCamera, out Vector2 point)) return;
 
-            inputVector = new Vector3(pos.x * 2, pos.y * 2, 0);
-            inputVector = (inputVector.magnitude > 1.0f) ? inputVector.normalized : inputVector;
+        Rect rect = background.rect;
+        float radius = Mathf.Min(rect.width, rect.height) * 0.32f;
+        if (radius <= 0f) return;
 
-            if (playerController != null)
-            {
-                playerController.SetMobileInput(inputVector.x, inputVector.y);
-            }
-        }
+        Vector2 input = Vector2.ClampMagnitude((point - rect.center) / radius, 1f);
+        if (input.sqrMagnitude < 0.01f) input = Vector2.zero;
+        playerController.SetMobileInput(input.x, input.y);
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        inputVector = Vector2.zero;
-        if (playerController != null)
-        {
-            playerController.SetMobileInput(0, 0);
-        }
+        if (activePointer == eventData.pointerId) Release();
+    }
+
+    private void OnDisable() => Release();
+
+    private void Release()
+    {
+        if (!activePointer.HasValue) return;
+        activePointer = null;
+        if (playerController != null) playerController.SetMobileInput(0f, 0f);
     }
 }

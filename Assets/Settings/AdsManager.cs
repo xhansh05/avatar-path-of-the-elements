@@ -123,21 +123,6 @@ public class AdsManager : MonoBehaviour
         });
     }
 
-    public void ShowLevelTransitionBanner()
-    {
-        ShowBannerOnMenuOrResults();
-        transitionTimer = StartCoroutine(HideTransitionBanner());
-    }
-
-    private Coroutine transitionTimer;
-
-    private System.Collections.IEnumerator HideTransitionBanner()
-    {
-        yield return new WaitForSecondsRealtime(5f);
-        transitionTimer = null;
-        DestroyBanner();
-    }
-
     public void ShowBannerOnMenuOrResults(AdPosition position = AdPosition.Bottom)
     {
         DestroyBanner();
@@ -155,8 +140,6 @@ public class AdsManager : MonoBehaviour
     // Вызывай при старте уровня, чтобы баннер не перекрывал HUD и управление
     public void DestroyBanner()
     {
-        if (transitionTimer != null) StopCoroutine(transitionTimer);
-        transitionTimer = null;
         requestedBanner = null;
         if (bannerView != null)
         {
@@ -165,7 +148,7 @@ public class AdsManager : MonoBehaviour
         }
     }
 
-    // --- INTERSTITIAL: только на естественных паузах, не чаще раза в 3 минуты ---
+    // --- INTERSTITIAL ---
     public void LoadInterstitial()
     {
         if (!isInitialized) return;
@@ -189,26 +172,66 @@ public class AdsManager : MonoBehaviour
                 interstitialAd = ad;
                 interstitialAd.OnAdFullScreenContentClosed += () =>
                 {
-                    MobileAdsEventExecutor.ExecuteInUpdate(LoadInterstitial);
+                    MobileAdsEventExecutor.ExecuteInUpdate(() => FinishInterstitial(ad));
                 };
                 interstitialAd.OnAdFullScreenContentFailed += (AdError adError) =>
                 {
-                    MobileAdsEventExecutor.ExecuteInUpdate(LoadInterstitial);
+                    MobileAdsEventExecutor.ExecuteInUpdate(() => FinishInterstitial(ad));
                 };
             });
         });
     }
 
+    private bool interstitialShowing;
+
+    private void FinishInterstitial(InterstitialAd ad)
+    {
+        if (!this || interstitialAd != ad) return;
+        interstitialShowing = false;
+        LoadInterstitial();
+    }
+
+    // Only ordinary breaks use the cooldown. Completing level one always qualifies.
     public void ShowInterstitialOnBreak()
     {
-        if (!isInitialized) return;
-        if (interstitialAd == null || !interstitialAd.CanShowAd()) return;
+        if (Time.realtimeSinceStartup - lastFullScreenAdRealtime >= InterstitialMinIntervalSeconds)
+            TryShowInterstitial();
+    }
 
-        float timeSinceLastAd = Time.realtimeSinceStartup - lastFullScreenAdRealtime;
-        if (timeSinceLastAd < InterstitialMinIntervalSeconds) return;
+    private bool TryShowInterstitial()
+    {
+        if (!isInitialized || interstitialShowing || interstitialAd == null || !interstitialAd.CanShowAd())
+            return false;
 
-        lastFullScreenAdRealtime = Time.realtimeSinceStartup;
-        interstitialAd.Show();
+        interstitialShowing = true;
+        try
+        {
+            interstitialAd.Show();
+            lastFullScreenAdRealtime = Time.realtimeSinceStartup;
+            return true;
+        }
+        catch (Exception error)
+        {
+            Debug.LogWarning("[AdsManager] Interstitial show failed: " + error.Message);
+            FinishInterstitial(interstitialAd);
+            return false;
+        }
+    }
+
+    public System.Collections.IEnumerator ShowLevelTransitionAd()
+    {
+        // The SDK can pause Unity synchronously inside Show().
+        float previousScale = Time.timeScale;
+        if (!TryShowInterstitial()) yield break;
+        Time.timeScale = 0f;
+        try
+        {
+            while (this && interstitialShowing) yield return null;
+        }
+        finally
+        {
+            Time.timeScale = previousScale;
+        }
     }
 
     // --- REWARDED: кнопка "+1 life (ad)" на экране поражения ---
@@ -284,12 +307,26 @@ public class AdsManager : MonoBehaviour
         });
     }
 
+    // Release SDK objects while Unity can still clean up the editor's AdBehaviour.
+    private void OnApplicationQuit()
+    {
+        ReleaseAds();
+    }
+
     private void OnDestroy()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         if (Instance == this) Instance = null;
+        ReleaseAds();
+    }
+
+    private void ReleaseAds()
+    {
+        isInitialized = false;
         DestroyBanner();
-        if (interstitialAd != null) interstitialAd.Destroy();
-        if (rewardedAd != null) rewardedAd.Destroy();
+        interstitialAd?.Destroy();
+        interstitialAd = null;
+        rewardedAd?.Destroy();
+        rewardedAd = null;
     }
 }

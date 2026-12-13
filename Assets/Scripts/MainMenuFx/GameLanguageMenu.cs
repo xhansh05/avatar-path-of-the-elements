@@ -79,17 +79,20 @@ public sealed class GameLanguageMenu : MonoBehaviour
         }
         if (canvas == null) return;
         var safeArea = canvas.transform.Find("SafeArea");
-        Transform parent = safeArea != null ? safeArea : canvas.transform;
+        var settingsPanel = (safeArea != null ? safeArea : canvas.transform).Find("SettingsPanel");
+        if (settingsPanel == null) return;
+        Transform parent = settingsPanel;
         var existing = parent.Find("Language Selector");
         if (existing != null) { dropdown = existing.GetComponent<TMP_Dropdown>(); SyncDropdown(); return; }
         var menu = TMP_DefaultControls.CreateDropdown(new TMP_DefaultControls.Resources());
         menu.name = "Language Selector";
         menu.transform.SetParent(parent, false);
         var rect = menu.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = new Vector2(1, 1);
-        rect.pivot = new Vector2(1, 1);
-        rect.anchoredPosition = new Vector2(-24, -24);
-        rect.sizeDelta = new Vector2(270, 60);
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = new Vector2(0, 140);
+        rect.sizeDelta = new Vector2(350, 60);
+        menu.GetComponent<Image>().color = new Color(0.025f, 0.25f, 0.36f, 1f);
         dropdown = menu.GetComponent<TMP_Dropdown>();
         dropdown.ClearOptions();
         dropdown.AddOptions(new System.Collections.Generic.List<string> { "Қазақша", "Русский", "English" });
@@ -99,6 +102,23 @@ public sealed class GameLanguageMenu : MonoBehaviour
             text.fontSize = 24;
             text.color = new Color(0.08f, 0.15f, 0.2f);
         }
+        dropdown.captionText.color = new Color(1f, 0.85f, 0.25f);
+        dropdown.captionText.alignment = TextAlignmentOptions.Midline;
+
+        var title = new GameObject("Language Label", typeof(RectTransform));
+        title.SetActive(false);
+        title.transform.SetParent(parent, false);
+        var titleRect = title.GetComponent<RectTransform>();
+        titleRect.anchorMin = titleRect.anchorMax = new Vector2(0.5f, 0.5f);
+        titleRect.anchoredPosition = new Vector2(0, 200);
+        titleRect.sizeDelta = new Vector2(400, 50);
+        var titleText = title.AddComponent<TextMeshProUGUI>();
+        titleText.fontSize = 28;
+        titleText.alignment = TextAlignmentOptions.Center;
+        titleText.color = new Color(1f, 0.85f, 0.25f);
+        titleText.raycastTarget = false;
+        title.AddComponent<LocalizedGameText>().SetKey("language");
+        title.SetActive(true);
         SyncDropdown();
         dropdown.onValueChanged.AddListener(index =>
         {

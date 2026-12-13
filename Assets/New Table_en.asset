@@ -110,6 +110,10 @@ MonoBehaviour:
     m_Localized: "Watch ad: extra life"
     m_Metadata:
       m_Items: []
+  - m_Id: 9000000000023
+    m_Localized: "Language"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

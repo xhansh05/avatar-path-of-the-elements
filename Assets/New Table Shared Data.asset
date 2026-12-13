@@ -107,22 +107,8 @@ MonoBehaviour:
     m_Key: extra_life
     m_Metadata:
       m_Items: []
-  m_Metadata:
-      m_Items: []
-  - m_Id: 2670432608256
-    m_Key: quit_button
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2838309625856
-    m_Key: levels_button
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3120967966720
-    m_Key: setting_button
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3489806671872
-    m_Key: Music
+  - m_Id: 9000000000023
+    m_Key: language
     m_Metadata:
       m_Items: []
   m_Metadata:

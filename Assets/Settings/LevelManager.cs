@@ -50,7 +50,12 @@ public class LevelManager : MonoBehaviour
         if (levels == null || levels.Length == 0) return;
 
         index = Mathf.Clamp(index, 0, levels.Length - 1);
+        int previousLevel = CurrentLevelNumber;
         currentLevelData = levels[index];
+        if (previousLevel == 1 && CurrentLevelNumber == 2)
+            AdsManager.Instance?.ShowLevelTransitionBanner();
+        else if (previousLevel == 2)
+            AdsManager.Instance?.DestroyBanner();
         collectedInLevel = 0;
 
         if (SaveSystem.Instance != null)

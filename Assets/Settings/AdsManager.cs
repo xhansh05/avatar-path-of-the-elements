@@ -2,6 +2,8 @@ using System;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using GoogleMobileAds.Ump.Api;
 
 public class AdsManager : MonoBehaviour
 {
@@ -24,6 +26,8 @@ public class AdsManager : MonoBehaviour
     private const float InterstitialMinIntervalSeconds = 180f;
 
     private BannerView bannerView;
+    private AdPosition? requestedBanner;
+    private bool initializationStarted;
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
 
@@ -43,19 +47,67 @@ public class AdsManager : MonoBehaviour
         }
 
         Instance = this;
+        transform.SetParent(null, false);
         DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void EnsureGameAds()
+    {
+        if (Instance == null && SceneManager.GetActiveScene().name == "GameScene")
+            new GameObject("AdsManager").AddComponent<AdsManager>();
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "MainMenuScene") ShowBannerOnMenuOrResults();
+        else if (mode == LoadSceneMode.Single) DestroyBanner();
+    }
+
+    private void Start()
+    {
+        if (Instance != this) return;
+        if (SceneManager.GetActiveScene().name == "MainMenuScene" && !requestedBanner.HasValue)
+            ShowBannerOnMenuOrResults();
+#if UNITY_EDITOR
+        InitializeAds();
+#else
+        ConsentInformation.Update(new ConsentRequestParameters(), error =>
+        {
+            if (error != null)
+            {
+                Debug.LogWarning("[AdsManager] " + error);
+                TryInitializeWithConsent();
+                return;
+            }
+            ConsentForm.LoadAndShowConsentFormIfRequired(formError =>
+            {
+                if (formError != null) Debug.LogWarning("[AdsManager] " + formError);
+                TryInitializeWithConsent();
+            });
+        });
+#endif
+    }
+
+    private void TryInitializeWithConsent()
+    {
+        if (this && ConsentInformation.CanRequestAds()) InitializeAds();
     }
 
     // Вызывается из UMP-скрипта ПОСЛЕ проверки согласия, когда CanRequestAds() == true
     public void InitializeAds()
     {
-        if (isInitialized) return;
-        isInitialized = true;
+        if (initializationStarted) return;
+        initializationStarted = true;
 
         MobileAds.Initialize((InitializationStatus status) =>
         {
             MobileAdsEventExecutor.ExecuteInUpdate(() =>
             {
+                if (!this) return;
+                isInitialized = true;
+                if (requestedBanner.HasValue) CreateBanner(requestedBanner.Value);
                 LoadInterstitial();
                 LoadRewarded();
                 NotifyRewardedAvailability();
@@ -71,12 +123,31 @@ public class AdsManager : MonoBehaviour
         });
     }
 
-    // --- BANNER: только в меню или на экране результатов ---
+    public void ShowLevelTransitionBanner()
+    {
+        ShowBannerOnMenuOrResults();
+        transitionTimer = StartCoroutine(HideTransitionBanner());
+    }
+
+    private Coroutine transitionTimer;
+
+    private System.Collections.IEnumerator HideTransitionBanner()
+    {
+        yield return new WaitForSecondsRealtime(5f);
+        transitionTimer = null;
+        DestroyBanner();
+    }
+
     public void ShowBannerOnMenuOrResults(AdPosition position = AdPosition.Bottom)
     {
-        if (!isInitialized) return;
-
         DestroyBanner();
+        requestedBanner = position;
+        if (!isInitialized) return;
+        CreateBanner(position);
+    }
+
+    private void CreateBanner(AdPosition position)
+    {
         bannerView = new BannerView(BannerAdUnitId, AdSize.Banner, position);
         bannerView.LoadAd(new AdRequest());
     }
@@ -84,6 +155,9 @@ public class AdsManager : MonoBehaviour
     // Вызывай при старте уровня, чтобы баннер не перекрывал HUD и управление
     public void DestroyBanner()
     {
+        if (transitionTimer != null) StopCoroutine(transitionTimer);
+        transitionTimer = null;
+        requestedBanner = null;
         if (bannerView != null)
         {
             bannerView.Destroy();
@@ -212,6 +286,8 @@ public class AdsManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        if (Instance == this) Instance = null;
         DestroyBanner();
         if (interstitialAd != null) interstitialAd.Destroy();
         if (rewardedAd != null) rewardedAd.Destroy();

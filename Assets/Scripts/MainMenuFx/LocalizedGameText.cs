@@ -15,7 +15,9 @@ public sealed class LocalizedGameText : MonoBehaviour
     private void OnEnable()
     {
         label = GetComponent<TMP_Text>();
-        GameLanguageMenu.ApplyFont(label);
+        // Арнайы шрифт қойылған мәтінді (мысалы, мәзір батырмаларындағы Lora) өзгертпейміз.
+        if (label.font == null || label.font == TMP_Settings.defaultFontAsset || label.font.name.StartsWith("LiberationSans"))
+            GameLanguageMenu.ApplyFont(label);
         label.enableAutoSizing = true;
         label.fontSizeMin = 12;
         label.fontSizeMax = Mathf.Max(12, label.fontSize);

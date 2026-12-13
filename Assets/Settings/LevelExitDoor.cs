@@ -49,6 +49,12 @@ public class LevelExitDoor : MonoBehaviour
     {
         yield return new WaitForSeconds(winTransitionDelay);
 
+        if (nextLevelIndex == 1 && LevelManager.Instance != null &&
+            LevelManager.Instance.CurrentLevelNumber == 1 && AdsManager.Instance != null)
+        {
+            yield return AdsManager.Instance.ShowLevelTransitionAd();
+        }
+
         if (playerCollider != null && nextLevelSpawnPoint != null)
         {
             CharacterController cc = playerCollider.GetComponent<CharacterController>();

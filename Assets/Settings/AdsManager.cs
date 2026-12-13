@@ -2,6 +2,8 @@ using System;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using GoogleMobileAds.Ump.Api;
 
 public class AdsManager : MonoBehaviour
 {
@@ -24,8 +26,11 @@ public class AdsManager : MonoBehaviour
     private const float InterstitialMinIntervalSeconds = 180f;
 
     private BannerView bannerView;
+    private AdPosition? requestedBanner;
+    private bool initializationStarted;
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
+    private RewardedAd showingRewarded;
 
     private bool isInitialized = false;
     private float lastFullScreenAdRealtime = -999f;
@@ -43,19 +48,67 @@ public class AdsManager : MonoBehaviour
         }
 
         Instance = this;
+        transform.SetParent(null, false);
         DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void EnsureGameAds()
+    {
+        if (Instance == null && SceneManager.GetActiveScene().name == "GameScene")
+            new GameObject("AdsManager").AddComponent<AdsManager>();
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "MainMenuScene") ShowBannerOnMenuOrResults();
+        else if (mode == LoadSceneMode.Single) DestroyBanner();
+    }
+
+    private void Start()
+    {
+        if (Instance != this) return;
+        if (SceneManager.GetActiveScene().name == "MainMenuScene" && !requestedBanner.HasValue)
+            ShowBannerOnMenuOrResults();
+#if UNITY_EDITOR
+        InitializeAds();
+#else
+        ConsentInformation.Update(new ConsentRequestParameters(), error =>
+        {
+            if (error != null)
+            {
+                Debug.LogWarning("[AdsManager] " + error);
+                TryInitializeWithConsent();
+                return;
+            }
+            ConsentForm.LoadAndShowConsentFormIfRequired(formError =>
+            {
+                if (formError != null) Debug.LogWarning("[AdsManager] " + formError);
+                TryInitializeWithConsent();
+            });
+        });
+#endif
+    }
+
+    private void TryInitializeWithConsent()
+    {
+        if (this && ConsentInformation.CanRequestAds()) InitializeAds();
     }
 
     // Вызывается из UMP-скрипта ПОСЛЕ проверки согласия, когда CanRequestAds() == true
     public void InitializeAds()
     {
-        if (isInitialized) return;
-        isInitialized = true;
+        if (initializationStarted) return;
+        initializationStarted = true;
 
         MobileAds.Initialize((InitializationStatus status) =>
         {
             MobileAdsEventExecutor.ExecuteInUpdate(() =>
             {
+                if (!this) return;
+                isInitialized = true;
+                if (requestedBanner.HasValue) CreateBanner(requestedBanner.Value);
                 LoadInterstitial();
                 LoadRewarded();
                 NotifyRewardedAvailability();
@@ -71,12 +124,16 @@ public class AdsManager : MonoBehaviour
         });
     }
 
-    // --- BANNER: только в меню или на экране результатов ---
     public void ShowBannerOnMenuOrResults(AdPosition position = AdPosition.Bottom)
     {
-        if (!isInitialized) return;
-
         DestroyBanner();
+        requestedBanner = position;
+        if (!isInitialized) return;
+        CreateBanner(position);
+    }
+
+    private void CreateBanner(AdPosition position)
+    {
         bannerView = new BannerView(BannerAdUnitId, AdSize.Banner, position);
         bannerView.LoadAd(new AdRequest());
     }
@@ -84,6 +141,7 @@ public class AdsManager : MonoBehaviour
     // Вызывай при старте уровня, чтобы баннер не перекрывал HUD и управление
     public void DestroyBanner()
     {
+        requestedBanner = null;
         if (bannerView != null)
         {
             bannerView.Destroy();
@@ -91,7 +149,7 @@ public class AdsManager : MonoBehaviour
         }
     }
 
-    // --- INTERSTITIAL: только на естественных паузах, не чаще раза в 3 минуты ---
+    // --- INTERSTITIAL ---
     public void LoadInterstitial()
     {
         if (!isInitialized) return;
@@ -115,26 +173,66 @@ public class AdsManager : MonoBehaviour
                 interstitialAd = ad;
                 interstitialAd.OnAdFullScreenContentClosed += () =>
                 {
-                    MobileAdsEventExecutor.ExecuteInUpdate(LoadInterstitial);
+                    MobileAdsEventExecutor.ExecuteInUpdate(() => FinishInterstitial(ad));
                 };
                 interstitialAd.OnAdFullScreenContentFailed += (AdError adError) =>
                 {
-                    MobileAdsEventExecutor.ExecuteInUpdate(LoadInterstitial);
+                    MobileAdsEventExecutor.ExecuteInUpdate(() => FinishInterstitial(ad));
                 };
             });
         });
     }
 
+    private bool interstitialShowing;
+
+    private void FinishInterstitial(InterstitialAd ad)
+    {
+        if (!this || interstitialAd != ad) return;
+        interstitialShowing = false;
+        LoadInterstitial();
+    }
+
+    // Only ordinary breaks use the cooldown. Completing level one always qualifies.
     public void ShowInterstitialOnBreak()
     {
-        if (!isInitialized) return;
-        if (interstitialAd == null || !interstitialAd.CanShowAd()) return;
+        if (Time.realtimeSinceStartup - lastFullScreenAdRealtime >= InterstitialMinIntervalSeconds)
+            TryShowInterstitial();
+    }
 
-        float timeSinceLastAd = Time.realtimeSinceStartup - lastFullScreenAdRealtime;
-        if (timeSinceLastAd < InterstitialMinIntervalSeconds) return;
+    private bool TryShowInterstitial()
+    {
+        if (!isInitialized || interstitialShowing || interstitialAd == null || !interstitialAd.CanShowAd())
+            return false;
 
-        lastFullScreenAdRealtime = Time.realtimeSinceStartup;
-        interstitialAd.Show();
+        interstitialShowing = true;
+        try
+        {
+            interstitialAd.Show();
+            lastFullScreenAdRealtime = Time.realtimeSinceStartup;
+            return true;
+        }
+        catch (Exception error)
+        {
+            Debug.LogWarning("[AdsManager] Interstitial show failed: " + error.Message);
+            FinishInterstitial(interstitialAd);
+            return false;
+        }
+    }
+
+    public System.Collections.IEnumerator ShowLevelTransitionAd()
+    {
+        // The SDK can pause Unity synchronously inside Show().
+        float previousScale = Time.timeScale;
+        if (!TryShowInterstitial()) yield break;
+        Time.timeScale = 0f;
+        try
+        {
+            while (this && interstitialShowing) yield return null;
+        }
+        finally
+        {
+            Time.timeScale = previousScale;
+        }
     }
 
     // --- REWARDED: кнопка "+1 life (ad)" на экране поражения ---
@@ -156,64 +254,102 @@ public class AdsManager : MonoBehaviour
             {
                 if (error != null || ad == null)
                 {
+                    StartCoroutine(RetryRewarded());
                     Debug.LogWarning("[AdsManager] Rewarded load failed: " + error);
                     NotifyRewardedAvailability();
                     return;
                 }
 
                 rewardedAd = ad;
-                rewardedAd.OnAdFullScreenContentClosed += () =>
-                {
-                    MobileAdsEventExecutor.ExecuteInUpdate(() =>
-                    {
-                        LoadRewarded();
-                        NotifyRewardedAvailability();
-                    });
-                };
-                rewardedAd.OnAdFullScreenContentFailed += (AdError adError) =>
-                {
-                    MobileAdsEventExecutor.ExecuteInUpdate(() =>
-                    {
-                        LoadRewarded();
-                        NotifyRewardedAvailability();
-                    });
-                };
-
                 NotifyRewardedAvailability();
             });
         });
     }
 
+    private System.Collections.IEnumerator RetryRewarded()
+    {
+        yield return new WaitForSecondsRealtime(30f);
+        if (rewardedAd == null && showingRewarded == null) LoadRewarded();
+    }
+
     public void ShowRewardedForExtraLife(Action onRewardGranted)
     {
-        if (!IsRewardedReady)
+        if (!IsRewardedReady || showingRewarded != null)
         {
             NotifyRewardedAvailability();
             return;
         }
 
-        RewardedAd adToShow = rewardedAd;
+        var ad = showingRewarded = rewardedAd;
         rewardedAd = null;
         NotifyRewardedAvailability();
+        float previousScale = Time.timeScale;
+        bool earned = false, closed = false, failed = false;
 
-        lastFullScreenAdRealtime = Time.realtimeSinceStartup;
-        adToShow.Show((Reward reward) =>
+        // Reward and close callbacks can arrive in either order.
+        void GrantIfComplete()
         {
-            // Выдаём +1 жизнь ТОЛЬКО здесь (после полного просмотра), не при закрытии окна
-            MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            if (!earned || !closed || failed || onRewardGranted == null) return;
+            var grant = onRewardGranted;
+            onRewardGranted = null;
+            grant();
+        }
+
+        void Finish(bool showFailed)
+        {
+            if (!this || showingRewarded != ad) return;
+            showingRewarded = null;
+            closed = true;
+            failed = showFailed;
+            Time.timeScale = previousScale;
+            ad.Destroy();
+            GrantIfComplete();
+            LoadRewarded();
+        }
+
+        ad.OnAdFullScreenContentClosed += () =>
+            MobileAdsEventExecutor.ExecuteInUpdate(() => Finish(false));
+        ad.OnAdFullScreenContentFailed += error =>
+            MobileAdsEventExecutor.ExecuteInUpdate(() => Finish(true));
+        try
+        {
+            lastFullScreenAdRealtime = Time.realtimeSinceStartup;
+            ad.Show(reward => MobileAdsEventExecutor.ExecuteInUpdate(() =>
             {
-                if (reward != null)
-                {
-                    onRewardGranted?.Invoke();
-                }
-            });
-        });
+                if (reward == null) return;
+                earned = true;
+                GrantIfComplete();
+            }));
+        }
+        catch (Exception error)
+        {
+            Debug.LogWarning("[AdsManager] Rewarded show failed: " + error.Message);
+            Finish(true);
+        }
+    }
+
+    // Release SDK objects while Unity can still clean up the editor's AdBehaviour.
+    private void OnApplicationQuit()
+    {
+        ReleaseAds();
     }
 
     private void OnDestroy()
     {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        if (Instance == this) Instance = null;
+        ReleaseAds();
+    }
+
+    private void ReleaseAds()
+    {
+        isInitialized = false;
         DestroyBanner();
-        if (interstitialAd != null) interstitialAd.Destroy();
-        if (rewardedAd != null) rewardedAd.Destroy();
+        interstitialAd?.Destroy();
+        interstitialAd = null;
+        showingRewarded?.Destroy();
+        showingRewarded = null;
+        rewardedAd?.Destroy();
+        rewardedAd = null;
     }
 }

@@ -2766,32 +2766,28 @@ GameObject:
   m_Component:
   - component: {fileID: 427924045}
   - component: {fileID: 427924046}
-  m_Layer: 5
-  m_Name: FinalLevelWinController
+  m_Layer: 0
+  m_Name: Level3_WinPortal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &427924045
-RectTransform:
+--- !u!4 &427924045
+Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 427924044}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 85.2, y: 0.37, z: 372.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 773243024}
+  m_Father: {fileID: 728318805}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &427924046
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2799,16 +2795,13 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 427924044}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9ba7e7c3f2f024c81bc8b1e1b88aa876, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FinalLevelWinUI
   winPanel: {fileID: 655072813}
-  requiredScrolls: 9
-  showDelay: 0.25
-  mainMenuSceneName: MainMenuScene
-  pauseGameOnWin: 0
+  finalEnemy: {fileID: 820169544}
 --- !u!1 &429772334
 GameObject:
   m_ObjectHideFlags: 0
@@ -4561,6 +4554,7 @@ Transform:
   - {fileID: 1124092975}
   - {fileID: 1534538624}
   - {fileID: 67098550}
+  - {fileID: 427924045}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &742179481
@@ -4900,7 +4894,6 @@ RectTransform:
   - {fileID: 1758530226}
   - {fileID: 688763144}
   - {fileID: 685917227}
-  - {fileID: 427924045}
   m_Father: {fileID: 2107608176}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

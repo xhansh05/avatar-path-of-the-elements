@@ -4,19 +4,23 @@ using UnityEngine;
 public sealed class FirstLevelSkybox : MonoBehaviour
 {
     [SerializeField] private Material skyMaterial;
+    [SerializeField] private Material secondLevelSky;
     private Skybox sky;
 
     private void Awake()
     {
         sky = gameObject.AddComponent<Skybox>();
-        sky.material = skyMaterial;
         sky.enabled = false;
     }
 
     private void LateUpdate()
     {
         var levels = LevelManager.Instance;
-        sky.enabled = levels != null && levels.CurrentLevelNumber == 1;
+        int level = levels != null ? levels.CurrentLevelNumber : 0;
+        Material selected = level == 1 ? skyMaterial : level == 2 ? secondLevelSky : null;
+        if (sky.material != selected)
+            sky.material = selected;
+        sky.enabled = selected != null;
     }
 
     private void OnDisable()

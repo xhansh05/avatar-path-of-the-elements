@@ -104,6 +104,7 @@ public sealed class GameLanguageMenu : MonoBehaviour
         }
         dropdown.captionText.color = new Color(1f, 0.85f, 0.25f);
         dropdown.captionText.alignment = TextAlignmentOptions.Midline;
+        StyleLanguageSelector(menu);
 
         var title = new GameObject("Language Label", typeof(RectTransform));
         title.SetActive(false);
@@ -133,5 +134,85 @@ public sealed class GameLanguageMenu : MonoBehaviour
         int index = System.Array.IndexOf(codes, LocalizationSettings.SelectedLocale.Identifier.Code);
         dropdown.SetValueWithoutNotify(index < 0 ? 2 : index);
         dropdown.RefreshShownValue();
+    }
+
+    private void StyleLanguageSelector(GameObject menu)
+    {
+        Color gold = new Color(1f, 0.83f, 0.3f);
+        Color navy = new Color(0.025f, 0.12f, 0.19f);
+        Color teal = new Color(0.035f, 0.27f, 0.36f);
+        var border = menu.AddComponent<Outline>();
+        border.effectColor = new Color(0.85f, 0.63f, 0.2f, 0.9f);
+        border.effectDistance = new Vector2(1.5f, -1.5f);
+        var colors = dropdown.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f);
+        colors.pressedColor = new Color(0.7f, 0.85f, 0.9f);
+        colors.selectedColor = Color.white;
+        colors.fadeDuration = 0.12f;
+        dropdown.colors = colors;
+        dropdown.captionText.fontSize = 28;
+        dropdown.captionText.fontStyle = FontStyles.Bold;
+
+        // Replace the unassigned default arrow sprite (a white square).
+        var arrow = menu.transform.Find("Arrow");
+        arrow.GetComponent<Image>().enabled = false;
+        var arrowObject = new GameObject("Gold Arrow", typeof(RectTransform));
+        arrowObject.transform.SetParent(arrow, false);
+        var arrowRect = arrowObject.GetComponent<RectTransform>();
+        arrowRect.anchorMin = Vector2.zero;
+        arrowRect.anchorMax = Vector2.one;
+        arrowRect.offsetMin = arrowRect.offsetMax = Vector2.zero;
+        var arrowLabel = arrowObject.AddComponent<TextMeshProUGUI>();
+        ApplyFont(arrowLabel);
+        arrowLabel.text = "\u25BC";
+        arrowLabel.fontSize = 20;
+        arrowLabel.color = gold;
+        arrowLabel.alignment = TextAlignmentOptions.Center;
+        arrowLabel.raycastTarget = false;
+        arrow.GetComponent<RectTransform>().sizeDelta = new Vector2(28, 28);
+        arrow.GetComponent<RectTransform>().anchoredPosition = new Vector2(-24, 0);
+
+        var template = dropdown.template;
+        template.sizeDelta = new Vector2(0, 200);
+        template.anchoredPosition = new Vector2(0, -8);
+        template.GetComponent<Image>().color = navy;
+        var listBorder = template.gameObject.AddComponent<Outline>();
+        listBorder.effectColor = new Color(gold.r, gold.g, gold.b, 0.75f);
+        listBorder.effectDistance = new Vector2(1.5f, -1.5f);
+        var shadow = template.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0, 0, 0, 0.55f);
+        shadow.effectDistance = new Vector2(5, -7);
+        var scroll = template.GetComponent<ScrollRect>();
+        scroll.verticalScrollbar = null;
+        var scrollbar = template.Find("Scrollbar");
+        if (scrollbar != null) scrollbar.gameObject.SetActive(false);
+        var viewport = template.Find("Viewport").GetComponent<RectTransform>();
+        viewport.offsetMin = new Vector2(6, 6);
+        viewport.offsetMax = new Vector2(-6, -6);
+        var content = viewport.Find("Content").GetComponent<RectTransform>();
+        content.sizeDelta = new Vector2(0, 64);
+        var item = content.Find("Item").GetComponent<RectTransform>();
+        item.sizeDelta = new Vector2(0, 56);
+        var toggle = item.GetComponent<Toggle>();
+        toggle.targetGraphic.color = Color.white;
+        var rowColors = toggle.colors;
+        rowColors.normalColor = navy;
+        rowColors.highlightedColor = teal;
+        rowColors.pressedColor = new Color(0.08f, 0.4f, 0.49f);
+        rowColors.selectedColor = teal;
+        rowColors.fadeDuration = 0.12f;
+        toggle.colors = rowColors;
+        var check = item.Find("Item Checkmark").GetComponent<RectTransform>();
+        check.sizeDelta = new Vector2(8, 8);
+        check.anchoredPosition = new Vector2(20, 0);
+        check.localRotation = Quaternion.Euler(0, 0, 45);
+        check.GetComponent<Image>().color = gold;
+        dropdown.itemText.color = gold;
+        dropdown.itemText.fontSize = 26;
+        dropdown.itemText.fontStyle = FontStyles.Bold;
+        dropdown.itemText.alignment = TextAlignmentOptions.Midline;
+        dropdown.itemText.rectTransform.offsetMin = new Vector2(38, 4);
+        dropdown.itemText.rectTransform.offsetMax = new Vector2(-20, -4);
     }
 }

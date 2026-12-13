@@ -645,9 +645,9 @@ MonoBehaviour:
   levelMusic: {fileID: 8300000, guid: 932db88729b2d453eb8bcf25f0f28a93, type: 3}
   crossfadeDuration: 1
   jumpMoveClips:
-  - {fileID: 8300000, guid: 60847f911482546f1bfd6747d3f21d55, type: 3}
+  - {fileID: 8300000, guid: 6bf2e94472724937832550811c7922c2, type: 3}
   hitClips:
-  - {fileID: 8300000, guid: 2364601d8326044a59a1f6c49ed6d41d, type: 3}
+  - {fileID: 8300000, guid: d34b95e70f514880b559161d2452a688, type: 3}
   pickupClips:
   - {fileID: 8300000, guid: cad7e59b7e36a4b889ba5a4e2167dbd3, type: 3}
   enemyWindUpClips:
@@ -655,9 +655,9 @@ MonoBehaviour:
   deathClips:
   - {fileID: 8300000, guid: 66637099b2a9140e19ca476fa9af4447, type: 3}
   uiClickClips:
-  - {fileID: 8300000, guid: 0910c4d73077c4c2fa0747acbb8e3e05, type: 3}
+  - {fileID: 8300000, guid: 741397bbcb0f43c3bba92310b14f1d37, type: 3}
   winClips:
-  - {fileID: 8300000, guid: 87e25d620e6ee4bd4bdd454c230880f0, type: 3}
+  - {fileID: 8300000, guid: cb74382264234dcfb2eedff282f6fe0e, type: 3}
   loseClips:
   - {fileID: 8300000, guid: 66637099b2a9140e19ca476fa9af4447, type: 3}
   minPitch: 0.92

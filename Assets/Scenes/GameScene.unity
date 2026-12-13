@@ -1390,6 +1390,7 @@ GameObject:
   - component: {fileID: 130477255}
   - component: {fileID: 130477257}
   - component: {fileID: 130477256}
+  - component: {fileID: 880000000000000000}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -3945,6 +3946,7 @@ GameObject:
   - component: {fileID: 723235911}
   - component: {fileID: 723235913}
   - component: {fileID: 723235912}
+  - component: {fileID: 880000000000000001}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -4770,6 +4772,7 @@ GameObject:
   - component: {fileID: 961007273}
   - component: {fileID: 961007275}
   - component: {fileID: 961007274}
+  - component: {fileID: 880000000000000002}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -5522,6 +5525,7 @@ GameObject:
   - component: {fileID: 1018289377}
   - component: {fileID: 1018289379}
   - component: {fileID: 1018289378}
+  - component: {fileID: 880000000000000003}
   m_Layer: 5
   m_Name: Score_Text
   m_TagString: Untagged
@@ -10447,6 +10451,7 @@ GameObject:
   - component: {fileID: 1986012611}
   - component: {fileID: 1986012613}
   - component: {fileID: 1986012612}
+  - component: {fileID: 880000000000000004}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -11128,6 +11133,7 @@ GameObject:
   - component: {fileID: 2120819428}
   - component: {fileID: 2120819430}
   - component: {fileID: 2120819429}
+  - component: {fileID: 880000000000000005}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -11626,6 +11632,90 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2144073274}
   m_CullTransparentMesh: 1
+--- !u!114 &880000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 130477254}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: restart
+  appendNumber: 0
+--- !u!114 &880000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 723235910}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: resume
+  appendNumber: 0
+--- !u!114 &880000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961007272}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: pause
+  appendNumber: 0
+--- !u!114 &880000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018289376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: score_prefix
+  appendNumber: 1
+--- !u!114 &880000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986012610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: main_menu
+  appendNumber: 0
+--- !u!114 &880000000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120819427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: jump
+  appendNumber: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

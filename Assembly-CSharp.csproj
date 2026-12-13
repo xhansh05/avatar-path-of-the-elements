@@ -118,7 +118,6 @@
     <None Include="Assets/TutorialInfo/StyleSheets/ReadmeEditorLight.uss" />
     <None Include="Assets/TextMesh Pro/Shaders/TMPro_Surface.cginc" />
     <None Include="Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SpaceWarp.shader" />
-    <None Include="Assets/TextMesh Pro/Glyph Report.txt" />
     <None Include="Assets/TextMesh Pro/Resources/LineBreaking Following Characters.txt" />
     <None Include="Assets/GoogleMobileAds/GoogleMobileAds.Unity.dll" />
     <None Include="Assets/GoogleMobileAds/GoogleMobileAds_version-11.7.0_manifest.txt" />

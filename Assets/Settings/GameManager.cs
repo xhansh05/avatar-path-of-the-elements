@@ -36,6 +36,7 @@ public class GameManager : MonoBehaviour
         AdsManager.Instance?.DestroyBanner();
         if (defeatPanel != null) defeatPanel.SetActive(false);
         UpdateScoreText();
+        PauseAudioSettings.Install(pausePanel);
     }
 
     void Update()

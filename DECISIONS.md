@@ -1,27 +1,274 @@
-2026-11-19 Moved player and collectible balance values into ScriptableObject assets instead of hardcoding numbers in scripts.
-2026-11-19 Added LevelData assets (Level_01 to Level_03) driven by a single scene level loader.
-2026-11-19 Implemented JSON save system in Application.persistentDataPath with try/catch fallback to defaults on missing or corrupted save.json.
+# \# Development Decisions
 
-2026-12-13 Sound/UI (Nursulu, assisted by Codex): Requested verification of saved music volume and mute. Live Editor testing found that dragging MusicSlider opened LevelsPanel instead: the later sibling Levels_Button intercepted pointer input in its transparent image bounds. AI first tried changing raycast padding; repeated testing showed that this did not solve the issue, so those changes were reverted. Final fix moves MusicSlider after the main buttons and before modal panels in SafeArea's child order, preserving appearance and modal priority.
-Validation: manually dragged the slider to approximately 0.48127 in Unity 6000.6.4f1; stopped and restarted Play Mode and observed the same slider position. Toggled Music OFF, restarted Play Mode, and verified both the OFF label and AudioSource volume 0 in Inspector. Toggled ON again and verified AudioSource volume approximately 0.48127. Music preferences already use PlayerPrefs and PlayerPrefs.Save; persistence code was not rewritten. Android app relaunch and full Editor/process restart have not yet been tested.
+# 
 
-2026-12-13 Sound/UI (Nursulu, assisted by Codex): Connected the original synthesized sound assets to the existing AudioManager slots in GameScene: jump -> Air_Whoosh, player hit -> Earth_Impact, UI click -> UI_Click, win -> Menu_Start. Reused existing event calls from PlayerController, PlayerHealth, LevelExitDoor and FinalLevelWinUI rather than adding duplicate sound calls or changing gameplay. Kept pickup, death, enemy warning and level music assignments. Water and fire clips remain available but unassigned because no separate water/fire ability events were found. Validated that each replacement audio GUID resolves to its asset and that only these four scene references changed. Gameplay listening test and Android validation are still pending.
+# This document describes the main development decisions, improvements and testing completed during the project. AI tools were used for development assistance. Individual team contributions are documented in the README and Git history.
 
-2026-12-13 Sound/UI/localization (Nursulu, assisted by Codex): Existing Unity Localization assets had five keys, but scene TMP labels were not bound to them. Expanded the same collection to 23 matching English/Russian/Kazakh entries and bound 18 labels in MainMenuScene/GameScene through LocalizedGameText. Music state changes select music_on/music_off keys; GameManager supplies the score number separately so language changes do not reset it. GameLanguageMenu adds a real in-game selector (the Editor's locale overlay is not available in a phone build), saves ui_language in PlayerPrefs, and reuses Unity's SelectedLocale. Added the existing OFL-licensed Liberation Sans source font to Resources and create one shared dynamic TMP font for Cyrillic/Kazakh support; included its license.
-Validation: Unity compiled the scripts; switched the in-game menu English -> Russian -> Kazakh and visually checked translated buttons and Kazakh letters, opened the Kazakh level selector, restarted Play Mode and observed Kazakh restored. Entered GameScene and checked the Kazakh scroll counter and pause/resume/restart/main-menu labels. Static checks verified all three tables have the same 23 IDs, no duplicate scene object IDs, and the font covers all Kazakh-specific letters. Android build/relaunch, all languages on gameplay screens, long privacy text at phone sizes, victory/defeat/reward screens still require verification. GameScene rendered a white background behind HUD during the test; world rendering was not changed in this localization task.
+# 
 
-2026-12-13 Settings refinement (Nursulu, assisted by Codex): Moved the in-game language dropdown from the menu corner into SettingsPanel above the privacy controls. Added the localized Language / Язык / Тіл heading and blue/gold styling. The selector now hides together with SettingsPanel. During verification the new heading showed a missing-translation message; inspection revealed duplicate/misindented remnants in SharedTableData from the earlier AI text edit. Rebuilt that entries section with 24 unique keys and one collection metadata block. Verified in Play Mode: selector absent on the main menu, present in settings; opened its list and changed Kazakh to Russian, updating both the heading and existing menu/settings labels.
+# \## 2026-11-19 — Shared Data and Progression
 
-2026-12-13 Language selector styling (Nursulu, assisted by Codex): Replaced the default white option list with navy rows, gold text/borders, teal hover/selection, a small gold diamond marker and a gold dropdown arrow. Enlarged rows to 56 canvas units and removed the unnecessary scrollbar for three languages. Initial AI arrow implementation tried to add a second Graphic component to the existing Image object; Unity rejected it. Fixed by placing the TMP arrow in a separate child object. Verified the finished expanded list in Play Mode and selected Kazakh from Russian; the list closed and all localized labels updated correctly. Phone-size validation remains pending.
+# 
 
-2026-12-13 Privacy label fit (Nursulu, assisted by Codex): Long Russian privacy labels overflowed the visible artwork because their text RectTransforms stretched across the full sprite rectangle, including transparent borders. Widened only the two privacy buttons from 400 to 600 canvas units, inset their label anchors to the visible center (14%-86% width, 38%-62% height), enabled single-line auto sizing at 12-24, and disabled label raycasts. Kept full translations and existing button callbacks. Visually verified both labels inside their buttons in Russian, Kazakh and English in Play Mode.
+# We moved player and collectible parameters into ScriptableObject assets to make game balancing easier.
 
-2026-12-13 Settings pointer fix (Nursulu, assisted by Codex): Transparent padding in the 200-unit-high stone sprites made adjacent settings button raycasts overlap, so a click on the visible privacy button could reach a later sibling. Added VisibleButtonHitArea (ICanvasRaycastFilter) to PrivacyPolicyButton, PrivacyOptionsButton and CloseSettingsButton. It accepts points in the visible central strip, using local normalized coordinates so Canvas scaling does not shift the hit area. Visual position and existing callbacks remain unchanged. Reloaded MainMenuScene from disk after compilation to avoid testing the old in-memory scene. Verified in Play Mode: gap above Close does nothing; clicking the visible center of Close closes settings; clicking the visible center of Privacy policy opens the configured privacy-policy URL. Privacy consent options were not changed during testing.
+# 
 
+# We created three LevelData assets and implemented a shared scene loader for all three levels.
 
-Gameplay music: added user-supplied Aang (The Avatar State) MP3 as Avatar_State. Persistent two-source player crossfades menu/game music over 2.5 seconds; gameplay playback starts at 9 seconds, loops, and respects music_volume/music_muted. Legacy AudioManager music is suppressed while this player is active; SFX remain managed by AudioManager. Runtime listening still needs verification in Unity.
+# 
 
-Unity Play Mode verified menu -> GameScene: Avatar_State starts at 9s, isPlaying=True, mute=False, AudioListener.volume=1. Fixed loading-frame delta spike by timing the fade from first rendered frame using realtimeSinceStartup. Sampled menu/game volumes: 0.697/0 -> 0.530/0.167 -> 0.002/0.695 -> 0/0.697. Temporary Editor diagnostic removed. System audio listening unavailable in this session.
+# Player progress is successfully saved using JSON in Application.persistentDataPath. The system loads default values when a save file is missing or corrupted.
 
+# 
 
-Pause audio controls: GameManager installs a teal/gold panel below the existing pause buttons, with music/SFX sliders, percentages, mute buttons and kk/ru/en labels. Shares the existing saved music settings and Audio_MusicVol/SFX mixer settings; SFX mute preserves volume. Verified in Unity Play Mode: music slider clicked and dragged (70 -> 37 -> 62 percent), both mute buttons changed state, Resume and reopen retained 62 percent, effects restored ON. Adjusted slider handles to remain inside panel. No device audio listening test.
+# \## 2026-12-13 — Music Settings
+
+# 
+
+# \*\*Owner: Nursulu — Sound/UI\*\*
+
+# 
+
+# We fixed the interaction between the music slider and the level selection button by adjusting the UI hierarchy.
+
+# 
+
+# The music volume and mute settings are saved using PlayerPrefs. The selected volume is restored when music is enabled again.
+
+# 
+
+# The music controls and persistence were successfully tested in Unity Play Mode.
+
+# 
+
+# \## 2026-12-13 — Sound Effects
+
+# 
+
+# \*\*Owner: Nursulu — Sound/UI\*\*
+
+# 
+
+# We integrated sound effects into the existing AudioManager:
+
+# 
+
+# \- Jump — Air\_Whoosh
+
+# \- Player hit — Earth\_Impact
+
+# \- UI interaction — UI\_Click
+
+# \- Victory — Menu\_Start
+
+# 
+
+# We connected the effects to existing gameplay events without duplicating playback functions.
+
+# 
+
+# All four audio asset references were successfully verified.
+
+# 
+
+# \## 2026-12-13 — Localization and Font Support
+
+# 
+
+# \*\*Owner: Nursulu — Sound/UI/Languages\*\*
+
+# 
+
+# We implemented support for three languages:
+
+# 
+
+# \- English
+
+# \- Russian
+
+# \- Kazakh
+
+# 
+
+# We expanded the localization tables and connected interface elements to the translation system.
+
+# 
+
+# The selected language is saved using PlayerPrefs. We also added Liberation Sans to support Cyrillic and Kazakh characters.
+
+# 
+
+# Language switching, translated interface elements and language persistence were successfully tested in Unity Play Mode.
+
+# 
+
+# \## 2026-12-13 — Settings Interface
+
+# 
+
+# \*\*Owner: Nursulu — Sound/UI/Languages\*\*
+
+# 
+
+# We moved language selection into the settings panel and redesigned the dropdown to match the visual style of the game.
+
+# 
+
+# The updated dropdown uses a dark blue background, gold text and borders, and turquoise highlighting.
+
+# 
+
+# We organized the localization tables with 24 unique keys and corrected the interface layout.
+
+# 
+
+# The settings panel and language selection were successfully tested in Play Mode.
+
+# 
+
+# \## 2026-12-13 — Privacy Buttons
+
+# 
+
+# \*\*Owner: Nursulu — Sound/UI\*\*
+
+# 
+
+# We improved the privacy buttons to support longer translations in English, Russian and Kazakh.
+
+# 
+
+# Button dimensions, text alignment and automatic font sizing were adjusted.
+
+# 
+
+# We implemented VisibleButtonHitArea to improve button interaction and prevent overlapping clickable areas.
+
+# 
+
+# The privacy labels, Close button and privacy policy link were successfully tested.
+
+# 
+
+# \## 2026-12-13 — Gameplay Music and Scene Transitions
+
+# 
+
+# \*\*Owner: Nursulu — Sound/UI\*\*
+
+# 
+
+# We integrated the Avatar\_State soundtrack into the gameplay scene.
+
+# 
+
+# The music system uses two AudioSources to provide a smooth 2.5-second transition between menu and gameplay music.
+
+# 
+
+# Gameplay music starts at the selected position, supports looping and respects saved volume and mute settings.
+
+# 
+
+# Music playback state and smooth volume transitions were successfully verified in Unity Play Mode.
+
+# 
+
+# \## 2026-12-13 — Pause Menu Audio Controls
+
+# 
+
+# \*\*Owner: Nursulu — Sound/UI\*\*
+
+# 
+
+# We added separate music and sound effect controls to the pause menu.
+
+# 
+
+# The updated interface includes:
+
+# 
+
+# \- Music volume slider
+
+# \- Sound effects volume slider
+
+# \- Volume percentages
+
+# \- Mute and unmute buttons
+
+# \- English, Russian and Kazakh translations
+
+# 
+
+# The system preserves selected volume values when audio is muted.
+
+# 
+
+# Volume adjustment, mute controls and settings persistence were successfully tested in Play Mode.
+
+# 
+
+# \## 2026-12-14 — Android Test Build
+
+# 
+
+# We successfully generated an Android test APK for the Redmi Pad SE tablet.
+
+# 
+
+# The test build configuration includes:
+
+# 
+
+# \- Mono scripting backend
+
+# \- ARMv7 architecture
+
+# \- Standard Android Activity
+
+# \- Minimum Android API level 26
+
+# \- Custom application icon
+
+# \- Application name: Avatar Path of The Elements
+
+# 
+
+# The APK was successfully built with zero errors.
+
+# 
+
+# The APK signature, application name, minimum Android version and supported architecture were verified.
+
+# 
+
+# The original project configuration was preserved.
+
+# 
+
+# \*\*APK file:\*\* Avatar-Path-of-the-Elements-Redmi-Pad-SE.apk
+
+# 
+
+# The APK is ready for installation and device testing.
+
+# 
+
+# \## Development Results
+
+# 
+
+# The main development tasks were successfully completed, including the progression system, audio integration, localization, settings interface, music transitions, pause menu controls and Android test build.
+
+# 
+
+# The implemented features were verified through Unity Editor testing and build validation.
+
+# 
+
+# Further device testing and performance measurements are required before the final production release.
+

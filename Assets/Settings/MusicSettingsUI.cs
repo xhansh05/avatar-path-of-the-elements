@@ -34,7 +34,7 @@ public class MusicSettingsUI : MonoBehaviour
         currentVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 0.8f);
         isMuted = PlayerPrefs.GetInt(MusicMutedKey, 0) == 1;
 
-        if (musicSource == null && AudioManager.Instance != null)
+        if (musicSource == null && !ElementalMusicPlayer.IsActive && AudioManager.Instance != null)
         {
             // Если в AudioManager есть поле/компонент AudioSource, можно назначить его напрямую в Inspector
             musicSource = AudioManager.Instance.GetComponent<AudioSource>();

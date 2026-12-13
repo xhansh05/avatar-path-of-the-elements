@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "avatar-path-of-the-elements.slnx"
+    "dotnet.defaultSolution": "Assignmnet8-9.slnx"
 }

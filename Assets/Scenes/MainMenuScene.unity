@@ -871,6 +871,7 @@ GameObject:
   - component: {fileID: 361449887}
   - component: {fileID: 361449886}
   - component: {fileID: 361449885}
+  - component: {fileID: 880000000000000101}
   m_Layer: 5
   m_Name: PrivacyOptionsButton
   m_TagString: Untagged
@@ -1299,6 +1300,7 @@ GameObject:
   - component: {fileID: 532843989}
   - component: {fileID: 532843988}
   - component: {fileID: 532843987}
+  - component: {fileID: 880000000000000102}
   m_Layer: 5
   m_Name: CloseSettingsButton
   m_TagString: Untagged
@@ -2243,6 +2245,7 @@ GameObject:
   - component: {fileID: 839581531}
   - component: {fileID: 839581530}
   - component: {fileID: 839581533}
+  - component: {fileID: 880000000000000100}
   m_Layer: 5
   m_Name: PrivacyPolicyButton
   m_TagString: Untagged
@@ -5574,6 +5577,60 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
   key: play_button
   appendNumber: 0
+--- !u!114 &880000000000000100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 839581528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ef662e6d7c44dca60a51a8ad465ba2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VisibleButtonHitArea
+  normalizedArea:
+    serializedVersion: 2
+    x: 0.06
+    y: 0.35
+    width: 0.88
+    height: 0.3
+--- !u!114 &880000000000000101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 361449883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ef662e6d7c44dca60a51a8ad465ba2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VisibleButtonHitArea
+  normalizedArea:
+    serializedVersion: 2
+    x: 0.06
+    y: 0.35
+    width: 0.88
+    height: 0.3
+--- !u!114 &880000000000000102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532843985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ef662e6d7c44dca60a51a8ad465ba2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VisibleButtonHitArea
+  normalizedArea:
+    serializedVersion: 2
+    x: 0.06
+    y: 0.35
+    width: 0.88
+    height: 0.3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

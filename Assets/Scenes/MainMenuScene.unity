@@ -404,6 +404,7 @@ GameObject:
   - component: {fileID: 214724976}
   - component: {fileID: 214724978}
   - component: {fileID: 214724977}
+  - component: {fileID: 880000000000000000}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -541,6 +542,7 @@ GameObject:
   - component: {fileID: 221652683}
   - component: {fileID: 221652685}
   - component: {fileID: 221652684}
+  - component: {fileID: 880000000000000001}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -869,6 +871,7 @@ GameObject:
   - component: {fileID: 361449887}
   - component: {fileID: 361449886}
   - component: {fileID: 361449885}
+  - component: {fileID: 880000000000000101}
   m_Layer: 5
   m_Name: PrivacyOptionsButton
   m_TagString: Untagged
@@ -893,8 +896,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 400, y: 200}
+  m_AnchoredPosition: {x: 0, y: -70}
+  m_SizeDelta: {x: 600, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &361449885
 MonoBehaviour:
@@ -1297,6 +1300,7 @@ GameObject:
   - component: {fileID: 532843989}
   - component: {fileID: 532843988}
   - component: {fileID: 532843987}
+  - component: {fileID: 880000000000000102}
   m_Layer: 5
   m_Name: CloseSettingsButton
   m_TagString: Untagged
@@ -1551,6 +1555,7 @@ GameObject:
   - component: {fileID: 615128016}
   - component: {fileID: 615128018}
   - component: {fileID: 615128017}
+  - component: {fileID: 880000000000000002}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -1690,6 +1695,7 @@ GameObject:
   - component: {fileID: 646545704}
   - component: {fileID: 646545706}
   - component: {fileID: 646545705}
+  - component: {fileID: 880000000000000003}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -1711,8 +1717,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 361449884}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.14, y: 0.38}
+  m_AnchorMax: {x: 0.86, y: 0.62}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1730,7 +1736,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1766,9 +1772,9 @@ MonoBehaviour:
   m_fontSize: 24
   m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 12
+  m_fontSizeMax: 24
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -1780,7 +1786,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -2239,6 +2245,7 @@ GameObject:
   - component: {fileID: 839581531}
   - component: {fileID: 839581530}
   - component: {fileID: 839581533}
+  - component: {fileID: 880000000000000100}
   m_Layer: 5
   m_Name: PrivacyPolicyButton
   m_TagString: Untagged
@@ -2263,8 +2270,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -10, y: 176}
-  m_SizeDelta: {x: 400, y: 219.9024}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 600, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &839581530
 MonoBehaviour:
@@ -2403,10 +2410,10 @@ RectTransform:
   m_Children:
   - {fileID: 1511014121}
   - {fileID: 1604329538}
-  - {fileID: 1502936550}
   - {fileID: 1879450897}
   - {fileID: 192821190}
   - {fileID: 1186985489}
+  - {fileID: 1502936550}
   - {fileID: 1798007376}
   - {fileID: 588226620}
   - {fileID: 818513734}
@@ -2599,6 +2606,7 @@ GameObject:
   - component: {fileID: 959271338}
   - component: {fileID: 959271340}
   - component: {fileID: 959271339}
+  - component: {fileID: 880000000000000004}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -2620,8 +2628,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 839581529}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.14, y: 0.38}
+  m_AnchorMax: {x: 0.86, y: 0.62}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2639,7 +2647,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2675,9 +2683,9 @@ MonoBehaviour:
   m_fontSize: 24
   m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 12
+  m_fontSizeMax: 24
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -2689,7 +2697,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -3118,6 +3126,7 @@ GameObject:
   - component: {fileID: 1422546508}
   - component: {fileID: 1422546510}
   - component: {fileID: 1422546509}
+  - component: {fileID: 880000000000000005}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -3255,6 +3264,7 @@ GameObject:
   - component: {fileID: 1440318939}
   - component: {fileID: 1440318941}
   - component: {fileID: 1440318940}
+  - component: {fileID: 880000000000000006}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -3835,6 +3845,7 @@ GameObject:
   - component: {fileID: 1541467543}
   - component: {fileID: 1541467545}
   - component: {fileID: 1541467544}
+  - component: {fileID: 880000000000000007}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -3972,6 +3983,7 @@ GameObject:
   - component: {fileID: 1596586746}
   - component: {fileID: 1596586748}
   - component: {fileID: 1596586747}
+  - component: {fileID: 880000000000000008}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -4517,6 +4529,7 @@ GameObject:
   - component: {fileID: 1816849946}
   - component: {fileID: 1816849948}
   - component: {fileID: 1816849947}
+  - component: {fileID: 880000000000000009}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -4923,6 +4936,7 @@ GameObject:
   - component: {fileID: 2093615124}
   - component: {fileID: 2093615126}
   - component: {fileID: 2093615125}
+  - component: {fileID: 880000000000000010}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -5060,6 +5074,7 @@ GameObject:
   - component: {fileID: 2108634813}
   - component: {fileID: 2108634815}
   - component: {fileID: 2108634814}
+  - component: {fileID: 880000000000000011}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -5394,6 +5409,228 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2129059382}
   m_CullTransparentMesh: 1
+--- !u!114 &880000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214724975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: quit_button
+  appendNumber: 0
+--- !u!114 &880000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221652682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: levels_button
+  appendNumber: 0
+--- !u!114 &880000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 615128015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: music_on
+  appendNumber: 0
+--- !u!114 &880000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 646545703}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: privacy_options
+  appendNumber: 0
+--- !u!114 &880000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 959271337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: privacy_policy
+  appendNumber: 0
+--- !u!114 &880000000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1422546507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: back
+  appendNumber: 0
+--- !u!114 &880000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1440318938}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: level_2
+  appendNumber: 0
+--- !u!114 &880000000000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541467542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: level_3
+  appendNumber: 0
+--- !u!114 &880000000000000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596586745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: setting_button
+  appendNumber: 0
+--- !u!114 &880000000000000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1816849945}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: level_1
+  appendNumber: 0
+--- !u!114 &880000000000000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2093615123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: close
+  appendNumber: 0
+--- !u!114 &880000000000000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2108634812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c1cd947ee84319979af64f6337ee95, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedGameText
+  key: play_button
+  appendNumber: 0
+--- !u!114 &880000000000000100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 839581528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ef662e6d7c44dca60a51a8ad465ba2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VisibleButtonHitArea
+  normalizedArea:
+    serializedVersion: 2
+    x: 0.06
+    y: 0.35
+    width: 0.88
+    height: 0.3
+--- !u!114 &880000000000000101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 361449883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ef662e6d7c44dca60a51a8ad465ba2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VisibleButtonHitArea
+  normalizedArea:
+    serializedVersion: 2
+    x: 0.06
+    y: 0.35
+    width: 0.88
+    height: 0.3
+--- !u!114 &880000000000000102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532843985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ef662e6d7c44dca60a51a8ad465ba2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VisibleButtonHitArea
+  normalizedArea:
+    serializedVersion: 2
+    x: 0.06
+    y: 0.35
+    width: 0.88
+    height: 0.3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

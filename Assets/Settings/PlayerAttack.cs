@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,20 +8,30 @@ public class PlayerAttack : MonoBehaviour
     [Header("Attack")]
     [SerializeField] private int attackLevel = 3;
     [SerializeField, Min(1)] private int damagePerHit = 1;
-    [SerializeField, Min(0.5f)] private float attackRange = 2.6f;
+    [SerializeField, Min(0.5f)] private float attackRange = 9f;
     [SerializeField, Min(0.1f)] private float attackCooldown = 0.65f;
 
-    private Animator animator;
+    private GameObject jumpButton;
+    private Material windMaterial;
+    private Transform upperArm, forearm, hand;
+    private float castTime;
+    public bool Available => LevelManager.Instance != null &&
+                             LevelManager.Instance.CurrentLevelNumber == attackLevel;
     private Button attackButton;
     private float cooldownTimer;
 
     private void Awake()
     {
-        animator = GetComponentInChildren<Animator>();
+        var animator = GetComponentInChildren<Animator>();
+        if (!animator || !animator.isHuman) return;
+        upperArm = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        forearm = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+        hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
     }
 
     private void Start()
     {
+        jumpButton = GameObject.Find("Jump_Button");
         CreateAttackButton();
     }
 
@@ -28,77 +39,93 @@ public class PlayerAttack : MonoBehaviour
     {
         cooldownTimer = Mathf.Max(0f, cooldownTimer - Time.deltaTime);
 
-        bool attackAvailable = LevelManager.Instance != null &&
-                               LevelManager.Instance.CurrentLevelNumber == attackLevel;
-
-        if (attackButton != null && attackButton.gameObject.activeSelf != attackAvailable)
-        {
-            attackButton.gameObject.SetActive(attackAvailable);
-        }
-
-        if (attackAvailable && Input.GetKeyDown(KeyCode.J))
-        {
-            Attack();
-        }
+        bool active = Available;
+        if (attackButton && attackButton.gameObject.activeSelf != active)
+            attackButton.gameObject.SetActive(active);
+        if (jumpButton && jumpButton.activeSelf == active)
+            jumpButton.SetActive(!active);
+        if (active && Input.GetKeyDown(KeyCode.J)) Attack();
     }
 
     public void Attack()
     {
-        if (Time.timeScale <= 0f || cooldownTimer > 0f) return;
-        if (LevelManager.Instance == null || LevelManager.Instance.CurrentLevelNumber != attackLevel) return;
-
+        if (!Available || Time.timeScale <= 0f || cooldownTimer > 0f) return;
+        if (TryGetComponent<PlayerHealth>(out var health) && health.IsDead) return;
         cooldownTimer = attackCooldown;
-        PlayAttackAnimation();
-        HitNearestEnemy();
+        castTime = .4f;
+        StartCoroutine(WindBurst(transform.position + Vector3.up * 1.15f, transform.forward));
     }
 
-    private void HitNearestEnemy()
+    private void LateUpdate()
     {
-        Vector3 origin = transform.position + Vector3.up;
-        Collider[] nearbyColliders = Physics.OverlapSphere(
-            origin,
-            attackRange,
-            Physics.AllLayers,
-            QueryTriggerInteraction.Ignore
-        );
+        if (castTime <= 0f || !upperArm || !forearm || !hand || !Available) return;
+        castTime = Mathf.Max(0f, castTime - Time.deltaTime);
+        float weight = Mathf.Clamp01(Mathf.Min((.4f - castTime) / .1f, castTime / .18f));
+        AimArm(upperArm, forearm, weight);
+        AimArm(forearm, hand, weight);
+    }
 
-        EnemyHealth nearestEnemy = null;
-        float nearestDistance = float.MaxValue;
+    private void AimArm(Transform bone, Transform end, float weight)
+    {
+        var turn = Quaternion.FromToRotation(end.position - bone.position, transform.forward);
+        bone.rotation = Quaternion.Slerp(Quaternion.identity, turn, weight) * bone.rotation;
+    }
 
-        foreach (Collider nearbyCollider in nearbyColliders)
+    private IEnumerator WindBurst(Vector3 origin, Vector3 forward)
+    {
+        if (!windMaterial) windMaterial = new Material(Shader.Find("Sprites/Default"));
+        var wave = new GameObject("WindBurst");
+        wave.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(forward));
+        const int segments = 48;
+        var trails = new LineRenderer[3];
+        for (int i = 0; i < trails.Length; i++)
         {
-            EnemyHealth enemy = nearbyCollider.GetComponentInParent<EnemyHealth>();
-            if (enemy == null || enemy.IsDefeated) continue;
-
-            Vector3 direction = enemy.transform.position - transform.position;
-            direction.y = 0f;
-            float distance = direction.magnitude;
-
-            if (distance > attackRange || distance <= 0.001f) continue;
-            if (Vector3.Dot(transform.forward, direction / distance) < 0.15f) continue;
-
-            if (distance < nearestDistance)
+            var line = trails[i] = new GameObject("Gust").AddComponent<LineRenderer>();
+            line.transform.SetParent(wave.transform, false);
+            line.useWorldSpace = false;
+            line.sharedMaterial = windMaterial;
+            line.positionCount = segments + 1;
+            line.startWidth = .012f;
+            line.endWidth = .105f;
+            line.startColor = new Color(.2f, .8f, 1f, 0f);
+            line.endColor = new Color(.8f, 1f, 1f, .95f);
+            for (int j = 0; j <= segments; j++)
             {
-                nearestDistance = distance;
-                nearestEnemy = enemy;
+                float t = (float)j / segments;
+                float angle = (i / 3f + t * .78f) * Mathf.PI * 2f;
+                float radius = .36f + t * .5f;
+                line.SetPosition(j, new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, -1.5f * (1f - t)));
             }
         }
 
-        if (nearestEnemy != null)
+        float distance = 0f;
+        while (Available && distance < attackRange)
         {
-            nearestEnemy.TakeDamage(damagePerHit);
+            yield return null;
+            if (Time.deltaTime <= 0f) continue;
+            Vector3 previous = origin + forward * distance;
+            distance = Mathf.Min(distance + 17f * Time.deltaTime, attackRange);
+            Vector3 next = origin + forward * distance;
+            wave.transform.position = next;
+            wave.transform.localRotation = Quaternion.LookRotation(forward) * Quaternion.Euler(0, 0, distance * 70f);
+            wave.transform.localScale = Vector3.one * Mathf.Lerp(.3f, 1f, Mathf.Clamp01(distance / 2f));
+            if (Physics.Linecast(previous, next, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                && !hit.transform.IsChildOf(transform) && !hit.collider.GetComponentInParent<EnemyHealth>()) break;
+            foreach (var col in Physics.OverlapCapsule(previous, next, .85f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                var enemy = col.GetComponentInParent<EnemyHealth>();
+                if (!enemy || enemy.IsDefeated || Vector3.Dot(enemy.transform.position - origin, forward) < 0f) continue;
+                enemy.TakeDamage(damagePerHit);
+                Destroy(wave);
+                yield break;
+            }
         }
+        Destroy(wave);
     }
 
-    private void PlayAttackAnimation()
+    private void OnDestroy()
     {
-        if (animator == null) return;
-
-        int attackState = Animator.StringToHash("Base Layer.Jump Attack");
-        if (animator.HasState(0, attackState))
-        {
-            animator.Play(attackState, 0, 0f);
-        }
+        if (windMaterial) Destroy(windMaterial);
     }
 
     private void CreateAttackButton()
@@ -119,7 +146,7 @@ public class PlayerAttack : MonoBehaviour
         buttonRect.anchorMin = new Vector2(1f, 0f);
         buttonRect.anchorMax = new Vector2(1f, 0f);
         buttonRect.pivot = new Vector2(1f, 0f);
-        buttonRect.anchoredPosition = new Vector2(-70f, 220f);
+        buttonRect.anchoredPosition = new Vector2(-60f, 30f);
         buttonRect.sizeDelta = new Vector2(160f, 160f);
 
         Image buttonImage = buttonObject.GetComponent<Image>();
@@ -145,7 +172,7 @@ public class PlayerAttack : MonoBehaviour
         labelRect.offsetMax = Vector2.zero;
 
         TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
-        label.text = "ATTACK";
+        label.text = "AIR";
         label.fontSize = 26f;
         label.alignment = TextAlignmentOptions.Center;
         label.color = Color.white;

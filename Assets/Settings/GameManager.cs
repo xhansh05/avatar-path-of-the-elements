@@ -70,6 +70,7 @@ public class GameManager : MonoBehaviour
 
     public void PauseGame()
     {
+        if (defeatPanel != null && defeatPanel.activeSelf) return;
         isPaused = true;
         if (pausePanel != null) pausePanel.SetActive(true);
         Time.timeScale = 0f;

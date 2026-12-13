@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public sealed class ExtraLifeAdButton : MonoBehaviour
 {
     private Button watch;
+    private TMP_Text title;
     private TMP_Text status;
     private PlayerHealth player;
 
@@ -16,8 +17,7 @@ public sealed class ExtraLifeAdButton : MonoBehaviour
         panel.gameObject.AddComponent<Image>().color = new Color(.01f, .06f, .11f, .83f);
         var view = panel.gameObject.AddComponent<ExtraLifeAdButton>();
         var card = Area("Actions", panel, .24f, .2f, .76f, .8f);
-        Label(Area("Title", card, 0, .78f, 1, 1),
-            Text("Жан қалмады", "Жизни закончились", "Out of lives"), 68);
+        view.title = Label(Area("Title", card, 0, .78f, 1, 1), "", 68);
         view.watch = ActionButton(Area("ExtraLife", card, .04f, .46f, .96f, .69f),
             Text("Жарнама көру  +1 жан", "Смотреть рекламу  +1 жизнь", "Watch ad  +1 life"), true);
         view.watch.onClick.AddListener(view.OnClickWatchAdForLife);
@@ -72,6 +72,10 @@ public sealed class ExtraLifeAdButton : MonoBehaviour
 
     private void OnEnable()
     {
+        // The same panel is reused when a portal changes levels without a scene reload.
+        bool finalLevel = LevelManager.Instance != null && LevelManager.Instance.CurrentLevelNumber == 3;
+        title.text = finalLevel ? "GAME OVER" : Text("Жан қалмады", "Жизни закончились", "Out of lives");
+        title.color = finalLevel ? new Color(1f, .83f, .36f) : Color.white;
         player = FindFirstObjectByType<PlayerHealth>();
         if (AdsManager.Instance != null)
             AdsManager.Instance.OnRewardedAvailabilityChanged += RefreshButtonState;

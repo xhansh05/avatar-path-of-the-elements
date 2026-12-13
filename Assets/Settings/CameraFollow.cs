@@ -14,9 +14,22 @@ public class CameraFollow : MonoBehaviour
 
     private bool initialized;
 
+    public bool FollowThirdLevel()
+    {
+        if (LevelManager.Instance == null || LevelManager.Instance.CurrentLevelNumber != 3 ||
+            !player.TryGetComponent<PlayerController>(out var controller)) return false;
+
+        // Ignore animation root rotation when placing the rear camera.
+        player.rotation = controller.ThirdLevelHeading;
+        Vector3 rear = player.rotation * new Vector3(0f, 3.4f, -5f);
+        transform.SetPositionAndRotation(player.position + rear,
+            Quaternion.LookRotation(Vector3.up * lookAtHeight - rear));
+        return true;
+    }
+
     void LateUpdate()
     {
-        if (player == null) return;
+        if (player == null || FollowThirdLevel()) return;
 
         // Smooth only height so turns never leave the camera beside the player.
         Vector3 desiredPosition = player.position + player.rotation * offset;

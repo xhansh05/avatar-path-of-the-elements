@@ -19,23 +19,99 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 2125529604096
-    m_Localized: play
+    m_Localized: "Play"
     m_Metadata:
       m_Items: []
   - m_Id: 2670432608256
-    m_Localized: quit
+    m_Localized: "Quit"
     m_Metadata:
       m_Items: []
   - m_Id: 2838309625856
-    m_Localized: levels
+    m_Localized: "Levels"
     m_Metadata:
       m_Items: []
   - m_Id: 3120967966720
-    m_Localized: setting
+    m_Localized: "Settings"
     m_Metadata:
       m_Items: []
   - m_Id: 3489806671872
-    m_Localized: Music
+    m_Localized: "Music"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000005
+    m_Localized: "Music: ON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000006
+    m_Localized: "Music: OFF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000007
+    m_Localized: "Back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000008
+    m_Localized: "Level 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000009
+    m_Localized: "Level 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000010
+    m_Localized: "Level 3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000011
+    m_Localized: "Privacy policy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000012
+    m_Localized: "Privacy options"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000013
+    m_Localized: "Close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000014
+    m_Localized: "Restart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000015
+    m_Localized: "Resume"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000016
+    m_Localized: "Main menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000017
+    m_Localized: "Scrolls: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000018
+    m_Localized: "Pause"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000019
+    m_Localized: "Jump"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000020
+    m_Localized: "Victory!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000021
+    m_Localized: "Defeat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000022
+    m_Localized: "Watch ad: extra life"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9000000000023
+    m_Localized: "Language"
     m_Metadata:
       m_Items: []
   references:

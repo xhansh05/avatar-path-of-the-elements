@@ -124,7 +124,9 @@ public class MusicSettingsUI : MonoBehaviour
     private void UpdateToggleLabel()
     {
         if (toggleButtonLabel == null) return;
-        toggleButtonLabel.text = isMuted ? "Music: OFF" : "Music: ON";
+        var localized = toggleButtonLabel.GetComponent<LocalizedGameText>();
+        if (localized != null) localized.SetKey(isMuted ? "music_off" : "music_on");
+        else toggleButtonLabel.text = isMuted ? "Music: OFF" : "Music: ON";
     }
 
     private void ApplyAudioState()

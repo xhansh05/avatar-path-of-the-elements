@@ -61,7 +61,9 @@ public class GameManager : MonoBehaviour
     {
         if (scoreText != null)
         {
-            scoreText.text = "SCORE:" + score;
+            var localized = scoreText.GetComponent<LocalizedGameText>();
+            if (localized != null) localized.SetNumber(score);
+            else scoreText.text = "SCORE:" + score;
         }
     }
 

@@ -73,7 +73,13 @@ public class PlayerController : MonoBehaviour
             animator.SetBool("IsMoving", isMoving);
         }
 
-        if ((Input.GetButtonDown("Jump") || jumpRequested) && groundedPlayer)
+        bool jumpPressed = Input.GetButtonDown("Jump") || jumpRequested;
+        if (jumpPressed && TryGetComponent<PlayerAttack>(out var attack) && attack.Available)
+        {
+            jumpRequested = false;
+            attack.Attack();
+        }
+        else if (jumpPressed && groundedPlayer)
         {
             Jump();
             jumpRequested = false;

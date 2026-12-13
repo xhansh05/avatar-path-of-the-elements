@@ -10777,7 +10777,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
   attackLevel: 3
   damagePerHit: 1
-  attackRange: 2.6
+  attackRange: 9
   attackCooldown: 0.65
 --- !u!1 &2107608172
 GameObject:

@@ -26,6 +26,7 @@ public class PlayerHealth : MonoBehaviour
     private float invulnTimer = 0f;
     private bool isDead = false;
     private Coroutine defeatRoutine;
+    private Pose? revivePoint;
 
     public int CurrentHealth => currentHealth;
     public bool IsDead => isDead;
@@ -82,6 +83,7 @@ public class PlayerHealth : MonoBehaviour
         if (currentHealth <= 0)
         {
             isDead = true;
+            revivePoint = respawnAfterHit ? new Pose(respawnPos, respawnRot) : (Pose?)null;
             SpawnParticles(deathParticlesPrefab, spawnPos);
             cameraShake?.Shake(shakeDuration * 1.4f, shakeMagnitude * 1.3f);
             AudioManager.Instance?.PlayDeath();
@@ -106,7 +108,7 @@ public class PlayerHealth : MonoBehaviour
     // Вызывается ТОЛЬКО из коллбэка Rewarded Show(reward => ...) после полного просмотра рекламы
     public void GrantExtraLifeFromAd(int amount = 1)
     {
-        if (amount <= 0) return;
+        if (!isDead || amount <= 0) return;
 
         if (defeatRoutine != null)
         {
@@ -114,6 +116,11 @@ public class PlayerHealth : MonoBehaviour
             defeatRoutine = null;
         }
 
+        if (revivePoint.HasValue)
+        {
+            RespawnAt(revivePoint.Value.position, revivePoint.Value.rotation);
+            revivePoint = null;
+        }
         isDead = false;
         currentHealth = Mathf.Clamp(currentHealth + amount, 1, maxHealth);
         invulnTimer = invulnerabilityTime * 1.5f;

@@ -56,6 +56,7 @@
     <Compile Include="Assets/Settings/CollectibleScroll.cs" />
     <Compile Include="Assets/Settings/LevelSelectMenu.cs" />
     <Compile Include="Assets/Settings/AudioManager.cs" />
+    <Compile Include="Assets/Level1Sky/FirstLevelSkybox.cs" />
     <Compile Include="Assets/Settings/PrivacyPolicyButton.cs" />
     <Compile Include="Assets/Settings/LevelExitDoor.cs" />
     <Compile Include="Assets/Settings/AdsManager.cs" />
@@ -67,9 +68,11 @@
     <Compile Include="Assets/TutorialInfo/Readme.cs" />
     <Compile Include="Assets/Settings/LevelStartLoader.cs" />
     <Compile Include="Assets/Settings/CameraFollow.cs" />
+    <Compile Include="Assets/Scripts/MainMenuFx/ElementalMusicPlayer.cs" />
     <Compile Include="Assets/Settings/CollectibleStatsData.cs" />
     <Compile Include="Assets/Scripts/MainMenuFx/VisibleButtonHitArea.cs" />
     <Compile Include="Assets/Settings/PlayerAttack.cs" />
+    <Compile Include="Assets/Scripts/MainMenuFx/PauseAudioSettings.cs" />
     <Compile Include="Assets/Settings/DeathZone.cs" />
     <Compile Include="Assets/Settings/FixedRearView.cs" />
     <Compile Include="Assets/Settings/HitFlashEffect.cs" />

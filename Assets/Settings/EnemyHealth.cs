@@ -7,6 +7,7 @@ public class EnemyHealth : MonoBehaviour
     private int currentHealth;
     private bool defeated;
 
+    public event System.Action Defeated;
     public int CurrentHealth => currentHealth;
     public bool IsDefeated => defeated;
 
@@ -31,6 +32,7 @@ public class EnemyHealth : MonoBehaviour
     private void Defeat()
     {
         defeated = true;
+        Defeated?.Invoke();
 
         MixamoMeleeChaser chaser = GetComponent<MixamoMeleeChaser>();
         if (chaser != null) chaser.enabled = false;

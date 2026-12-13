@@ -76,8 +76,11 @@ public sealed class FixedRearView : MonoBehaviour
         if (!player) return;
 
         ApplyLevelHeading();
-        player.rotation = facing;
-        transform.SetPositionAndRotation(player.position + rearOffset, viewRotation);
+        if (!rig.FollowThirdLevel())
+        {
+            player.rotation = facing;
+            transform.SetPositionAndRotation(player.position + rearOffset, viewRotation);
+        }
 
         // Measure the current pose so paused animation never accumulates a correction.
         if (!left || !right || !hips) return;

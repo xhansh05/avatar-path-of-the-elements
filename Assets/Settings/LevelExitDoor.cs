@@ -61,7 +61,7 @@ public class LevelExitDoor : MonoBehaviour
 
         if (LevelManager.Instance != null)
         {
-            LevelManager.Instance.LoadLevelData(nextLevelIndex);
+            LevelManager.Instance.LoadLevelDataByNumber(nextLevelIndex + 1);
         }
     }
 

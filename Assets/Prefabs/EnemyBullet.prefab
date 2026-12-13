@@ -147,3 +147,4 @@ MonoBehaviour:
   lifeTime: 3
   damage: 1
   playerTag: Player
+  fireMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}

@@ -86,7 +86,9 @@ public class GameManager : MonoBehaviour
     {
         isPaused = false;
         if (pausePanel != null) pausePanel.SetActive(false);
-        if (defeatPanel != null) defeatPanel.SetActive(true);
+        if (defeatPanel == null)
+            defeatPanel = ExtraLifeAdButton.Create(pausePanel.transform.parent, this);
+        defeatPanel.SetActive(true);
         Time.timeScale = 0f;
     }
 

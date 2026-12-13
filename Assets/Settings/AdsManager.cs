@@ -30,6 +30,7 @@ public class AdsManager : MonoBehaviour
     private bool initializationStarted;
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
+    private RewardedAd showingRewarded;
 
     private bool isInitialized = false;
     private float lastFullScreenAdRealtime = -999f;
@@ -253,58 +254,78 @@ public class AdsManager : MonoBehaviour
             {
                 if (error != null || ad == null)
                 {
+                    StartCoroutine(RetryRewarded());
                     Debug.LogWarning("[AdsManager] Rewarded load failed: " + error);
                     NotifyRewardedAvailability();
                     return;
                 }
 
                 rewardedAd = ad;
-                rewardedAd.OnAdFullScreenContentClosed += () =>
-                {
-                    MobileAdsEventExecutor.ExecuteInUpdate(() =>
-                    {
-                        LoadRewarded();
-                        NotifyRewardedAvailability();
-                    });
-                };
-                rewardedAd.OnAdFullScreenContentFailed += (AdError adError) =>
-                {
-                    MobileAdsEventExecutor.ExecuteInUpdate(() =>
-                    {
-                        LoadRewarded();
-                        NotifyRewardedAvailability();
-                    });
-                };
-
                 NotifyRewardedAvailability();
             });
         });
     }
 
+    private System.Collections.IEnumerator RetryRewarded()
+    {
+        yield return new WaitForSecondsRealtime(30f);
+        if (rewardedAd == null && showingRewarded == null) LoadRewarded();
+    }
+
     public void ShowRewardedForExtraLife(Action onRewardGranted)
     {
-        if (!IsRewardedReady)
+        if (!IsRewardedReady || showingRewarded != null)
         {
             NotifyRewardedAvailability();
             return;
         }
 
-        RewardedAd adToShow = rewardedAd;
+        var ad = showingRewarded = rewardedAd;
         rewardedAd = null;
         NotifyRewardedAvailability();
+        float previousScale = Time.timeScale;
+        bool earned = false, closed = false, failed = false;
 
-        lastFullScreenAdRealtime = Time.realtimeSinceStartup;
-        adToShow.Show((Reward reward) =>
+        // Reward and close callbacks can arrive in either order.
+        void GrantIfComplete()
         {
-            // Выдаём +1 жизнь ТОЛЬКО здесь (после полного просмотра), не при закрытии окна
-            MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            if (!earned || !closed || failed || onRewardGranted == null) return;
+            var grant = onRewardGranted;
+            onRewardGranted = null;
+            grant();
+        }
+
+        void Finish(bool showFailed)
+        {
+            if (!this || showingRewarded != ad) return;
+            showingRewarded = null;
+            closed = true;
+            failed = showFailed;
+            Time.timeScale = previousScale;
+            ad.Destroy();
+            GrantIfComplete();
+            LoadRewarded();
+        }
+
+        ad.OnAdFullScreenContentClosed += () =>
+            MobileAdsEventExecutor.ExecuteInUpdate(() => Finish(false));
+        ad.OnAdFullScreenContentFailed += error =>
+            MobileAdsEventExecutor.ExecuteInUpdate(() => Finish(true));
+        try
+        {
+            lastFullScreenAdRealtime = Time.realtimeSinceStartup;
+            ad.Show(reward => MobileAdsEventExecutor.ExecuteInUpdate(() =>
             {
-                if (reward != null)
-                {
-                    onRewardGranted?.Invoke();
-                }
-            });
-        });
+                if (reward == null) return;
+                earned = true;
+                GrantIfComplete();
+            }));
+        }
+        catch (Exception error)
+        {
+            Debug.LogWarning("[AdsManager] Rewarded show failed: " + error.Message);
+            Finish(true);
+        }
     }
 
     // Release SDK objects while Unity can still clean up the editor's AdBehaviour.
@@ -326,6 +347,8 @@ public class AdsManager : MonoBehaviour
         DestroyBanner();
         interstitialAd?.Destroy();
         interstitialAd = null;
+        showingRewarded?.Destroy();
+        showingRewarded = null;
         rewardedAd?.Destroy();
         rewardedAd = null;
     }

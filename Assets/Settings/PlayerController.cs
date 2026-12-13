@@ -27,6 +27,9 @@ public class PlayerController : MonoBehaviour
         animator = GetComponent<Animator>();
     }
 
+    private float thirdLevelYaw;
+    public Quaternion ThirdLevelHeading => Quaternion.Euler(0f, thirdLevelYaw, 0f);
+
     void Update()
     {
         if (stats == null) return;
@@ -49,8 +52,18 @@ public class PlayerController : MonoBehaviour
         currentMoveDir = Vector3.Lerp(currentMoveDir, targetDirection, stats.acceleration * Time.deltaTime);
 
         // Keep movement relative to the rear camera, including strafing and backing up.
-        if (!FacingLocked && Time.timeScale > 0f)
-            transform.Rotate(0f, ReadTurnDegrees(), 0f, Space.World);
+        if (LevelManager.Instance != null && LevelManager.Instance.CurrentLevelNumber == 3)
+        {
+            // The parish path runs along +Z. Only explicit look input changes heading.
+            if (Time.timeScale > 0f) thirdLevelYaw += ReadTurnDegrees();
+            transform.rotation = ThirdLevelHeading;
+        }
+        else
+        {
+            thirdLevelYaw = 0f;
+            if (!FacingLocked && Time.timeScale > 0f)
+                transform.Rotate(0f, ReadTurnDegrees(), 0f, Space.World);
+        }
 
         controller.Move(transform.TransformDirection(currentMoveDir) * stats.moveSpeed * Time.deltaTime);
 

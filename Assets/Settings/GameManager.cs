@@ -17,6 +17,7 @@ public class GameManager : MonoBehaviour
     public int Score => score;
 
     private bool isPaused = false;
+    private bool hasWon;
 
     void Awake()
     {
@@ -70,7 +71,7 @@ public class GameManager : MonoBehaviour
 
     public void PauseGame()
     {
-        if (defeatPanel != null && defeatPanel.activeSelf) return;
+        if (hasWon || (defeatPanel != null && defeatPanel.activeSelf)) return;
         isPaused = true;
         if (pausePanel != null) pausePanel.SetActive(true);
         Time.timeScale = 0f;
@@ -81,6 +82,14 @@ public class GameManager : MonoBehaviour
         isPaused = false;
         if (pausePanel != null) pausePanel.SetActive(false);
         Time.timeScale = 1f;
+    }
+
+    public void WinFinalLevel()
+    {
+        hasWon = true;
+        JuiceController.Instance?.SetPaused(true);
+        Time.timeScale = 0f;
+        AudioManager.Instance?.PlayWin();
     }
 
     public void ShowDefeatPanel()
@@ -109,6 +118,7 @@ public class GameManager : MonoBehaviour
 
     public void LoadMainMenu()
     {
+        if (hasWon) JuiceController.Instance?.SetPaused(false);
         AdsManager.Instance?.DestroyBanner();
         Time.timeScale = 1f;
         // Показываем Interstitial на естественной паузе при возврате в меню (учитывая интервал >= 180 сек)

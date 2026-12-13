@@ -62,6 +62,7 @@ public sealed class ElementalMenuSound : MonoBehaviour, IPointerEnterHandler,
     private void Play(AudioClip clip, float gain)
     {
         if (button == null || !button.IsInteractable() || source == null || clip == null) return;
+        if (PlayerPrefs.GetInt("sfx_muted", 0) == 1) return;
         source.PlayOneShot(clip, gain * PlayerPrefs.GetFloat("Audio_SfxVol", 0.8f));
     }
 

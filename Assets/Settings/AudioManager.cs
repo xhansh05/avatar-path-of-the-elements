@@ -102,7 +102,7 @@ public class AudioManager : MonoBehaviour
 
     private void PlayVariedSfx(AudioClip[] clips)
     {
-        if (sfxSource == null || clips == null || clips.Length == 0) return;
+        if (sfxSource == null || clips == null || clips.Length == 0 || PlayerPrefs.GetInt("sfx_muted", 0) == 1) return;
 
         AudioClip clip = clips[Random.Range(0, clips.Length)];
         if (clip == null) return;
@@ -193,14 +193,23 @@ public class AudioManager : MonoBehaviour
 
     public void SetSfxVolume(float sliderValue)
     {
-        float clamped = Mathf.Clamp(sliderValue, 0.0001f, 1f);
-        float dB = Mathf.Log10(clamped) * 20f;
-        if (mixer != null)
-        {
-            mixer.SetFloat(sfxVolumeParam, dB);
-        }
-        PlayerPrefs.SetFloat(SfxVolKey, clamped);
+        float volume = Mathf.Clamp01(sliderValue);
+        PlayerPrefs.SetFloat(SfxVolKey, volume);
+        ApplySfxVolume();
         PlayerPrefs.Save();
+    }
+
+    public void SetSfxMuted(bool muted)
+    {
+        PlayerPrefs.SetInt("sfx_muted", muted ? 1 : 0);
+        ApplySfxVolume();
+        PlayerPrefs.Save();
+    }
+
+    private void ApplySfxVolume()
+    {
+        float volume = PlayerPrefs.GetInt("sfx_muted", 0) == 1 ? 0f : GetSavedSfxVolume();
+        if (mixer != null) mixer.SetFloat(sfxVolumeParam, Mathf.Log10(Mathf.Max(0.0001f, volume)) * 20f);
     }
 
     public float GetSavedMusicVolume() => PlayerPrefs.GetFloat(MusicVolKey, 0.8f);

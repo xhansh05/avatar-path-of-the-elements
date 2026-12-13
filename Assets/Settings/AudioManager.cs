@@ -118,6 +118,7 @@ public class AudioManager : MonoBehaviour
 
     public void CrossfadeTo(AudioClip newClip)
     {
+        if (ElementalMusicPlayer.IsActive) return;
         if (newClip == null) return;
         if (activeMusicSource != null && activeMusicSource.clip == newClip && activeMusicSource.isPlaying)
         {

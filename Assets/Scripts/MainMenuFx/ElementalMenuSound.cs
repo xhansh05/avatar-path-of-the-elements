@@ -31,6 +31,7 @@ public sealed class ElementalMenuSound : MonoBehaviour, IPointerEnterHandler,
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        ElementalMusicPlayer.PlayScene(scene.name);
         if (scene.name != "MainMenuScene") return;
         foreach (var root in scene.GetRootGameObjects())
             if (root.name == "Elemental Menu Melody") return;
@@ -50,23 +51,10 @@ public sealed class ElementalMenuSound : MonoBehaviour, IPointerEnterHandler,
                 if (target.GetComponent<ElementalMenuSound>() == null)
                     target.gameObject.AddComponent<ElementalMenuSound>();
 
-        var melody = Resources.Load<AudioClip>("ElementalSounds/Avatar_Main_Title");
-        if (melody != null)
-        {
-            var musicObject = new GameObject("Elemental Menu Melody");
-            SceneManager.MoveGameObjectToScene(musicObject, scene);
-            var music = musicObject.AddComponent<AudioSource>();
-            music.playOnAwake = false;
-            music.spatialBlend = 0f;
-            music.loop = true;
-            music.clip = melody;
-            foreach (var root in scene.GetRootGameObjects())
-                foreach (var settings in root.GetComponentsInChildren<MusicSettingsUI>(true))
-                    settings.BindMenuMusicSource(music);
-            music.Play();
-            Debug.Log("[Menu Audio] Avatar melody started: " + melody.name);
-        }
-        else Debug.LogError("[Menu Audio] Missing Resources/ElementalSounds/Avatar_Main_Title.mp3");
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var settings in root.GetComponentsInChildren<MusicSettingsUI>(true))
+                settings.BindMenuMusicSource(ElementalMusicPlayer.MenuSource);
+
     }
 
     private void Awake() { button = GetComponent<Button>(); }

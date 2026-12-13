@@ -1,8 +1,9 @@
 using System.Collections;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.AI;
 
-[RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(Animator), typeof(NavMeshAgent))]
 public class MixamoMeleeChaser : MonoBehaviour
 {
     [Header("Цель погони")]
@@ -13,7 +14,6 @@ public class MixamoMeleeChaser : MonoBehaviour
     [SerializeField] private float rotationSpeed = 10f;
     [SerializeField] private float detectionRange = 25f;
     [SerializeField] private float attackRange = 2.0f;
-    [SerializeField] private float gravity = -20f;
 
     [Header("Атака и урон")]
     [SerializeField] private int attackDamage = 1;
@@ -26,15 +26,19 @@ public class MixamoMeleeChaser : MonoBehaviour
     [SerializeField] private string attackTrigger = "Attack";
 
     private Animator animator;
-    private CharacterController characterController;
-    private float verticalVelocity = 0f;
+    private NavMeshAgent agent;
     private float attackTimer = 0f;
     private bool isAttacking = false;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
-        characterController = GetComponent<CharacterController>();
+        animator.applyRootMotion = false;
+        agent = GetComponent<NavMeshAgent>();
+        agent.speed = chaseSpeed;
+        agent.acceleration = 32f;
+        agent.stoppingDistance = attackRange * 0.9f;
+        agent.updateRotation = false;
 
         if (targetPlayer == null)
         {
@@ -54,89 +58,36 @@ public class MixamoMeleeChaser : MonoBehaviour
     private void Update()
     {
         attackTimer -= Time.deltaTime;
-        ApplyGravity();
-
-        if (targetPlayer == null)
+        if (!agent.isOnNavMesh)
         {
             SetSpeed(0f);
             return;
         }
 
-        Vector3 toPlayer = targetPlayer.position - transform.position;
-        Vector3 flatDir = new Vector3(toPlayer.x, 0f, toPlayer.z);
-        float distance = flatDir.magnitude;
+        Vector3 direction = targetPlayer != null ? targetPlayer.position - transform.position : Vector3.zero;
+        direction.y = 0f;
+        float distance = direction.magnitude;
+        bool inRange = targetPlayer != null && distance <= detectionRange;
+        bool chase = inRange && !isAttacking && distance > attackRange;
+        agent.isStopped = !chase;
 
-        if (distance > detectionRange)
+        if (chase)
         {
-            SetSpeed(0f);
+            if (!agent.pathPending && (!agent.hasPath || (agent.destination - targetPlayer.position).sqrMagnitude > 0.09f))
+                agent.SetDestination(targetPlayer.position);
+            FaceDirection(agent.desiredVelocity);
+            SetSpeed(agent.velocity.magnitude);
             return;
         }
 
-        FaceDirection(flatDir);
+        SetSpeed(0f);
+        if (!inRange) return;
 
-        if (isAttacking)
+        FaceDirection(direction);
+        if (!isAttacking && attackTimer <= 0f)
         {
-            SetSpeed(0f);
-            return;
+            StartCoroutine(PerformMeleeAttack());
         }
-
-        if (distance > attackRange)
-        {
-            MoveTowardPlayer(flatDir);
-        }
-        else
-        {
-            SetSpeed(0f);
-            if (attackTimer <= 0f)
-            {
-                StartCoroutine(PerformMeleeAttack());
-            }
-        }
-    }
-
-    private void ApplyGravity()
-    {
-        if (characterController != null && characterController.enabled)
-        {
-            if (characterController.isGrounded && verticalVelocity < 0f)
-            {
-                verticalVelocity = -2f;
-            }
-            else
-            {
-                verticalVelocity += gravity * Time.deltaTime;
-            }
-
-            characterController.Move(Vector3.up * verticalVelocity * Time.deltaTime);
-        }
-        else if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 10f))
-        {
-            Vector3 pos = transform.position;
-            pos.y = Mathf.MoveTowards(pos.y, hit.point.y, 25f * Time.deltaTime);
-            transform.position = pos;
-        }
-    }
-
-    private void MoveTowardPlayer(Vector3 flatDir)
-    {
-        if (flatDir.sqrMagnitude < 0.0001f)
-        {
-            SetSpeed(0f);
-            return;
-        }
-
-        Vector3 step = flatDir.normalized * chaseSpeed * Time.deltaTime;
-
-        if (characterController != null && characterController.enabled)
-        {
-            characterController.Move(step);
-        }
-        else
-        {
-            transform.position += step;
-        }
-
-        SetSpeed(chaseSpeed);
     }
 
     private void FaceDirection(Vector3 flatDir)

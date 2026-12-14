@@ -4,7 +4,7 @@ We are developing a 3D Android adventure game for **Game Development Fundamental
 
 We guide the player through three levels, collect scrolls, avoid hazards and fight enemies. We combine exploration, touch controls, progression, sound, localization and test advertising in one Unity project.
 
-> **Current status:** our systems are integrated into `main`, but we are still completing Android release validation. We do not yet claim a successful release build, stable 30+ FPS, or completed testing on three phones. The latest attempted Android build failed in Unity's internal build backend. A build is ready for submission only after we install and test it on real devices.
+> **Current status:** our systems are integrated into `main`. A debug-signed Android test APK has been built successfully for Redmi Pad SE (Mono/ARMv7, Android 8.0+), and its APK v2 signature, label and ABI have been verified. We have not yet verified installation/gameplay on a real device, a release-signed AAB, stable 30+ FPS, or testing on three phones.
 
 ## Our team and contributions
 
@@ -24,7 +24,7 @@ We explain our use of AI, mistakes we discovered and the fixes we made in [DECIS
 
 Our core loop is:
 
-**Main menu → select an unlocked level → explore and collect scrolls → reach the exit → progress to the next level → complete the final challenge.**
+**Main menu в†’ select an unlocked level в†’ explore and collect scrolls в†’ reach the exit в†’ progress to the next level в†’ complete the final challenge.**
 
 - We have three level data assets, `Level_01`, `Level_02` and `Level_03`, managed through a shared `GameScene`.
 - Each current level data asset requires three scrolls. Exit logic checks the collected count before progressing.
@@ -71,7 +71,7 @@ To update our local copy, we stop Play Mode, save our own work, fetch/pull the l
 
 ## Build for Android
 
-1. Open **File → Build Profiles** and select Android.
+1. Open **File в†’ Build Profiles** and select Android.
 2. Include these enabled scenes in this order:
    - `Assets/Scenes/MainMenuScene.unity`
    - `Assets/Scenes/GameScene.unity`
@@ -81,7 +81,7 @@ To update our local copy, we stop Play Mode, save our own work, fetch/pull the l
 6. Keep keystore files and passwords outside Git. A locally debug-signed APK is for installation/testing; it is not evidence that our final release signing is complete.
 7. Install the resulting build on real Android phones and complete the checks below.
 
-We will provide the tested APK and signed AAB with the final submission. We have not included a download link because no successful final build has been verified yet.
+Our installable test APK is available in [Android test release 2026-12-14](https://github.com/xhansh05/avatar-path-of-the-elements/releases/tag/android-test-2026-12-14). It uses Mono/ARMv7 and the standard Android Activity to avoid native compiler memory failures on our build laptop. It is debug-signed for device testing; the final release-signed AAB remains pending. See [Android build verification](docs/ANDROID_BUILD.md) for the file checksum and limitations.
 
 ## How our systems connect
 
@@ -143,7 +143,7 @@ We distinguish our code and integration work from third-party or AI-assisted con
 | Elemental WAV effects | AI-assisted procedural synthesis used during our Sound/UI work | Creation notes are recorded in `DECISIONS.md`; we must preserve the provenance with the submission |
 | `Avatar_Main_Title.mp3` and `Avatar_State.mp3` | Jeremy Zuckerman; supplied source tracks titled *Avatar The Last Airbender Main Title (Book 3 Fire)* and *Aang (The Avatar State)* | No redistribution permission has been documented in this repository; we must verify permission or replace them before public distribution |
 | Avatar-inspired character, logo and menu artwork | Avatar-related references and AI-assisted menu work | We must document the exact provenance and permitted use before public distribution |
-| Environment and character packs, including Fantasy Skybox FREE, Haunted Parish and imported models | Imported assets under `Assets/Models`, `Assets/Parish` and other asset folders | Exact original download links, authors and licence evidence are still being collected; a folder name or the word “FREE” is not licence evidence |
+| Environment and character packs, including Fantasy Skybox FREE, Haunted Parish and imported models | Imported assets under `Assets/Models`, `Assets/Parish` and other asset folders | Exact original download links, authors and licence evidence are still being collected; a folder name or the word вЂњFREEвЂќ is not licence evidence |
 
 We have not added a blanket open-source licence that would imply ownership of all bundled assets.
 
@@ -160,7 +160,8 @@ We have not added a blanket open-source licence that would imply ownership of al
 
 ### Before we call the release ready
 
-- [ ] Produce an installable APK and a release-signed AAB.
+- [x] Produce a debug-signed installable test APK and verify its signature, application label and ABI.
+- [ ] Produce and validate the final release-signed AAB.
 - [ ] Play from the main menu through all three levels to victory on actual Android hardware.
 - [ ] Verify world rendering and the third-level environment/camera. Earlier local tests showed a white world behind the HUD; the latest integrated scene still needs device validation.
 - [ ] Verify every enemy, attack, collision, damage, defeat and extra-life flow.
@@ -170,7 +171,7 @@ We have not added a blanket open-source licence that would imply ownership of al
 - [ ] Capture performance evidence and document pooling/optimization where implemented.
 - [ ] Complete all asset attribution/licence records.
 - [ ] Prepare the store-page PDF: icon, screenshots, description and privacy-policy link.
-- [ ] Prepare 8–10 slides and each member's 2–3 minute English video with their own voice and phone demonstration.
+- [ ] Prepare 8вЂ“10 slides and each member's 2вЂ“3 minute English video with their own voice and phone demonstration.
 
 We will add a device test table with phone model, Android version, build version, FPS, result and known issues after those tests are performed. We will not fill it with unmeasured results.
 
